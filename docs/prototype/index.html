@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sport Klub</title>
+    <style>
+        :root {
+            --bg: #eef2f5;
+            --c: #fff;
+            --t: #14212b;
+            --p: #0a3d62;
+            --a: #ff6b1a;
+            --b: #cfd8df;
+            --ok: #13795b;
+            --er: #b3261e
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                --bg: #0e161c;
+                --c: #17222b;
+                --t: #e8eef2;
+                --p: #0d4f80;
+                --b: #2b3a46;
+                --ok: #4cc9a0;
+                --er: #ff8a80
+            }
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font: 15px/1.45 system-ui, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--t)
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: var(--p);
+            color: #fff;
+            border-bottom: 4px solid var(--a)
+        }
+
+        header b {
+            font-size: 19px;
+            letter-spacing: .3px
+        }
+
+        #app {
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            min-height: calc(100vh - 62px)
+        }
+
+        nav {
+            padding: 14px 0;
+            border-right: 2px dashed var(--b)
+        }
+
+        nav a {
+            display: block;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-left: 4px solid transparent
+        }
+
+        nav a.on {
+            border-left-color: var(--a);
+            font-weight: 700;
+            background: var(--c)
+        }
+
+        main {
+            padding: 20px;
+            overflow-x: auto
+        }
+
+        .card {
+            background: var(--c);
+            border: 1px solid var(--b);
+            padding: 14px;
+            margin: 0 0 16px;
+            border-radius: 6px
+        }
+
+        input,
+        select,
+        button {
+            font: inherit;
+            padding: 8px 10px;
+            border: 1px solid var(--b);
+            border-radius: 4px;
+            background: var(--c);
+            color: var(--t);
+            margin: 0 6px 6px 0
+        }
+
+        button {
+            background: var(--a);
+            color: #fff;
+            border: 0;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        button.g {
+            background: var(--p)
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        a:focus-visible {
+            outline: 3px solid var(--a);
+            outline-offset: 2px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: var(--c)
+        }
+
+        th,
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--b);
+            text-align: left
+        }
+
+        th {
+            background: var(--bg)
+        }
+
+        #msg {
+            padding: 0 20px;
+            min-height: 24px;
+            font-weight: 600
+        }
+
+        .ok {
+            color: var(--ok)
+        }
+
+        .err {
+            color: var(--er)
+        }
+
+        .tag {
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid var(--b)
+        }
+
+        .Faol,
+        .present,
+        .paid {
+            color: var(--ok)
+        }
+
+        .Tugagan,
+        .absent {
+            color: var(--er)
+        }
+
+        #login {
+            max-width: 340px;
+            margin: 12vh auto
+        }
+
+        @media(max-width:700px) {
+            #app {
+                grid-template-columns: 1fr
+            }
+
+            nav {
+                display: flex;
+                overflow-x: auto;
+                border: 0
+            }
+
+            nav a {
+                white-space: nowrap
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header><b>Sport Klub</b><span id="who"></span></header>
+    <div id="msg" role="status"></div>
+    <div id="root"></div>
+    <script>
+        let S = JSON.parse(sessionStorage.getItem('s') || 'null'), CL = []; const V = {};
+        const $ = id => document.getElementById(id), T = new Date().toISOString().slice(0, 10), T7 = new Date(Date.now() + 6048e5).toISOString().slice(0, 10);
+        const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const msg = (t, ok) => { $('msg').textContent = t || ''; $('msg').className = ok ? 'ok' : 'err' };
+        async function api(p, m = 'GET', b) {
+            const r = await fetch('/api/' + p, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (S?.token || '') }, body: b ? JSON.stringify(b) : undefined });
+            const j = await r.json().catch(() => ({})); if (r.status === 401 && S && p !== 'login') return out(); if (!r.ok) throw Object.assign(new Error(j.error || 'Xato'), { data: j }); return j
+        }
+        const run = async (f, ok) => { try { msg(''); await f(); if (ok) msg(ok, 1) } catch (x) { msg(x.message) } };
+        const TABS = { admin: ['clients', 'schedule', 'attendance', 'payments', 'reports'], coach: ['schedule', 'attendance'], owner: ['reports'], accountant: ['payments'], client: ['me', 'schedule'] };
+        const NM = { clients: 'Mijozlar', schedule: 'Jadval', attendance: 'Davomat', payments: "To'lovlar", reports: 'Hisobotlar', me: 'Abonementim' };
+        const ATT = { present: 'Qatnashdi', absent: 'Qatnashmadi', late: 'Kechikdi' };
+        const tbl = (h, rows) => rows.length ? `<table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>` : '<p>Hozircha yozuv yo\'q.</p>';
+        function out() { S = null; sessionStorage.removeItem('s'); render() }
+        function render() {
+            $('who').innerHTML = S ? `${e(S.name)} <button class="g" onclick="out()">Chiqish</button>` : '';
+            if (!S) { $('root').innerHTML = `<div id="login" class="card"><h2>Tizimga kirish</h2><input id="u" placeholder="Login" autocomplete="username"><br><input id="p" type="password" placeholder="Parol" autocomplete="current-password"><br><button onclick="login()">Kirish</button></div>`; return }
+            $('root').innerHTML = `<div id="app"><nav>${TABS[S.role].map(t => `<a tabindex=0 data-t="${t}" onclick="go('${t}')">${NM[t]}</a>`).join('')}</nav><main id="main"></main></div>`; go(TABS[S.role][0])
+        }
+        const go = t => { document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.t === t)); run(() => V[t]()) };
+        const login = () => run(async () => { S = await api('login', 'POST', { username: $('u').value, password: $('p').value }); sessionStorage.setItem('s', JSON.stringify(S)); render() });
+
+        V.clients = async (q = '') => {
+            CL = await api('clients?q=' + encodeURIComponent(q));
+            $('main').innerHTML = `<h2>Mijozlar</h2><div class="card"><input id="q" placeholder="Ism yoki telefon" value="${e(q)}"><button class="g" onclick="run(()=>V.clients($('q').value))">Qidirish</button></div>
+ <div class="card"><b>Yangi mijoz</b><br><input id="n" placeholder="Ism familiya"><input id="ph" placeholder="Telefon"><input id="g" placeholder="Guruh (Fitnes-A)"><button onclick="addClient()">Mijozni saqlash</button></div>
+ ${tbl(['Ism', 'Telefon', 'Guruh', ''], CL.map(c => [e(c.full_name), e(c.phone), e(c.group_name), `<button class="g" onclick="openClient(${c.id})">Abonement va to'lov</button>`]))}<div id="det"></div>`
+        };
+        const addClient = () => run(async () => { await api('clients', 'POST', { full_name: $('n').value, phone: $('ph').value, group_name: $('g').value }); await V.clients(); msg('Mijoz saqlandi', 1) });
+        const openClient = id => run(async () => {
+            const h = await api(`clients/${id}/history`), c = CL.find(x => x.id === id);
+            $('det').innerHTML = `<div class="card"><h3>${e(c.full_name)}</h3>${tbl(['Tur', 'Boshlanish', 'Tugash', 'Holat'], h.memberships.map(m => [e(m.type), m.start_date, m.end_date, `<span class="tag ${m.status}">${m.status}</span>`]))}
+ <p><b>Abonement biriktirish</b><br><select id="mt"><option>Oylik<option>3 oylik<option>Yillik</select><input id="ms" type="date" value="${T}"><input id="me" type="date"><button onclick="addMem(${id})">Abonementni saqlash</button></p>
+ ${tbl(['Sana', 'Summa', 'Holat'], h.payments.map(p => [p.paid_on, e(p.amount), `<span class="${p.status}">${p.status === 'paid' ? "To'langan" : 'Kutilmoqda'}</span>`]))}
+ <p><b>To'lov qayd etish</b><br><select id="pm"><option value="">Abonementsiz</option>${h.memberships.map(m => `<option value="${m.id}">${e(m.type)} ${m.start_date}</option>`).join('')}</select><input id="pd" type="date" value="${T}"><input id="pa" type="number" min="1" placeholder="Summa"><select id="ps"><option value="paid">To'langan<option value="pending">Kutilmoqda</select><button onclick="addPay(${id})">To'lovni saqlash</button></p></div>`; $('det').scrollIntoView()
+        });
+        const addMem = id => run(async () => { await api(`clients/${id}/memberships`, 'POST', { type: $('mt').value, start_date: $('ms').value, end_date: $('me').value }); await openClient(id); msg('Abonement saqlandi', 1) });
+        const addPay = id => run(async () => { await api('payments', 'POST', { client_id: id, membership_id: $('pm').value, paid_on: $('pd').value, amount: $('pa').value, status: $('ps').value }); await openClient(id); msg("To'lov saqlandi", 1) });
+
+        const classRows = (r, btn) => tbl(['Sana', 'Vaqt', 'Mashg\'ulot', 'Guruh', 'Murabbiy', ...(btn ? [''] : [])], r.map(c => [c.class_date, c.start_time.slice(0, 5) + '–' + c.end_time.slice(0, 5), e(c.title), e(c.group_name), e(c.coach), ...(btn ? [`<button onclick="roster(${c.id})">Davomat</button>`] : [])]));
+        V.schedule = async (f = T, t = T7) => {
+            const r = await api(`classes?from=${f}&to=${t}`), adm = S.role === 'admin', co = adm ? await api('coaches') : [];
+            $('main').innerHTML = `<h2>Mashg'ulotlar jadvali</h2><div class="card">Dan <input id="f" type="date" value="${f}"> gacha <input id="t" type="date" value="${t}"><button class="g" onclick="V.schedule($('f').value,$('t').value)">Ko'rsatish</button></div>
+ ${adm ? `<div class="card"><b>Yangi mashg'ulot</b><br><input id="ct" placeholder="Nomi"><input id="cd" type="date" value="${T}"><input id="cs" type="time"><input id="ce" type="time"><input id="cg" placeholder="Guruh"><select id="cc">${co.map(c => `<option value="${c.id}">${e(c.full_name)}</option>`).join('')}</select><button onclick="addClass()">Mashg'ulotni saqlash</button></div>` : ''}${classRows(r, false)}`
+        };
+        const addClass = (force) => run(async () => {
+            const b = { title: $('ct').value, class_date: $('cd').value, start_time: $('cs').value, end_time: $('ce').value, group_name: $('cg').value, coach_id: $('cc').value, force };
+            try { await api('classes', 'POST', b) } catch (x) { if (x.data?.conflict && confirm(x.message + '\nBaribir saqlansinmi?')) return addClass(true); throw x }
+            await V.schedule(); msg("Mashg'ulot saqlandi", 1)
+        });
+
+        V.attendance = async () => { const r = await api(`classes?from=${T}&to=${T}`); $('main').innerHTML = `<h2>Bugungi davomat</h2>${classRows(r, true)}<div id="det"></div>` };
+        const roster = id => run(async () => {
+            const r = await api(`classes/${id}/roster`);
+            $('det').innerHTML = `<div class="card"><h3>Guruh ro'yxati</h3>${tbl(['Mijoz', 'Holat'], r.map(c => [e(c.full_name), `<select data-c="${c.id}"><option value="">Belgilanmagan${Object.entries(ATT).map(([k, v]) => `<option value="${k}"${c.status === k ? ' selected' : ''}>${v}`).join('')}</select>`]))}<button onclick="saveAtt(${id})">Davomatni saqlash</button></div>`
+        });
+        const saveAtt = id => run(async () => {
+            const records = [...document.querySelectorAll('select[data-c]')].filter(s => s.value).map(s => ({ client_id: s.dataset.c, status: s.value }));
+            await api(`classes/${id}/attendance`, 'POST', { records })
+        }, 'Davomat saqlandi');
+
+        V.payments = async (f = '', t = '') => {
+            const r = await api(`payments?from=${f}&to=${t}`.replace(/=(&|$)/g, (m, x) => x));
+            $('main').innerHTML = `<h2>To'lovlar</h2><div class="card">Dan <input id="f" type="date" value="${f}"> gacha <input id="t" type="date" value="${t}"><button class="g" onclick="V.payments($('f').value,$('t').value)">Filtrlash</button></div>
+ ${tbl(['Sana', 'Mijoz', 'Summa', 'Holat'], r.map(p => [p.paid_on, e(p.full_name), e(p.amount), p.status === 'paid' ? "To'langan" : 'Kutilmoqda']))}<p><b>Yozuvlar: ${r.length}. Jami (to'langan): ${r.filter(p => p.status === 'paid').reduce((s, p) => s + +p.amount, 0)}</b></p>`
+        };
+
+        V.reports = async (f = T, t = T) => {
+            const [m, a] = await Promise.all([api('reports/memberships'), api(`reports/attendance?from=${f}&to=${t}`)]);
+            $('main').innerHTML = `<h2>Hisobotlar</h2><div class="card"><b>Abonementlar holati</b>${tbl(['Holat', 'Soni'], m.map(x => [x.status, x.n]))}</div>
+ <div class="card"><b>Davomat</b><br>Dan <input id="f" type="date" value="${f}"> gacha <input id="t" type="date" value="${t}"><button class="g" onclick="V.reports($('f').value,$('t').value)">Ko'rsatish</button>
+ ${tbl(['Sana', 'Mashg\'ulot', 'Mijoz', 'Holat'], a.map(x => [x.class_date, e(x.title), e(x.full_name), `<span class="${x.status}">${ATT[x.status]}</span>`]))}</div>`
+        };
+
+        V.me = async () => { const r = await api('me/membership'); $('main').innerHTML = `<h2>Mening abonementim</h2>${tbl(['Tur', 'Boshlanish', 'Tugash', 'Holat'], r.map(m => [e(m.type), m.start_date, m.end_date, `<span class="tag ${m.status}">${m.status}</span>`]))}` };
+        render();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "sport-klub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sport Klub: abonement, jadval, davomat va moliya boshqaruv tizimi",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @sportklub/web",
+    "dev:api": "npm run dev -w @sportklub/api",
+    "dev:full": "node scripts/dev.mjs",
+    "db:setup": "npm run db:setup -w @sportklub/api",
+    "db:seed": "npm run db:seed -w @sportklub/api",
+    "test": "npm test -w @sportklub/api",
+    "build": "npm run build -w @sportklub/web",
+    "preview": "npm run preview -w @sportklub/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}
