@@ -1,10 +1,10 @@
 import type { ClassSession } from '@sportklub/shared';
-import { classInputSchema, todayISO } from '@sportklub/shared';
+import { addDays, classInputSchema, todayISO } from '@sportklub/shared';
 import { CalendarPlus, Pencil, Repeat } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { ApiError } from '@/api';
-import { useCoaches, useGroups, useSaveClass } from '@/api/hooks';
+import { useClasses, useCoaches, useGroups, useSaveClass } from '@/api/hooks';
 import { Button } from '@/components/ui/Button';
 import { SelectField, TextField } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
@@ -51,6 +51,9 @@ const fromSession = (s: ClassSession) => ({
 export function ClassFormModal({ open, onClose, session, draft }: Props) {
   const groups = useGroups();
   const coaches = useCoaches(open);
+  // Nilsen H5: zal nomi erkin matn edi — «1 zal» va «1-zal» ikki xil zal bo'lib qolardi
+  const recent = useClasses({ from: addDays(todayISO(), -56), to: addDays(todayISO(), 28) }, open);
+  const rooms = useMemo(() => [...new Set((recent.data ?? []).map((c) => c.room).filter((r): r is string => !!r))].sort(), [recent.data]);
   const save = useSaveClass();
   const form = useZodForm(classInputSchema, blank(draft));
   const { reset } = form;
@@ -144,7 +147,21 @@ export function ClassFormModal({ open, onClose, session, draft }: Props) {
         <TextField label="Sana" type="date" required className="sm:col-span-2" {...form.field('date')} error={form.errors.date} />
         <TextField label="Boshlanish" type="time" required className="sm:col-span-2" {...form.field('startTime')} error={form.errors.startTime} />
         <TextField label="Tugash" type="time" required className="sm:col-span-2" {...form.field('endTime')} error={form.errors.endTime} />
-        <TextField label="Zal" placeholder="1-zal" className="sm:col-span-3" {...form.field('room')} error={form.errors.room} />
+        <TextField
+          label="Zal"
+          placeholder="Ro'yxatdan tanlang"
+          list="class-room-options"
+          autoComplete="off"
+          className="sm:col-span-3"
+          {...form.field('room')}
+          error={form.errors.room}
+          hint={rooms.length ? `Mavjud: ${rooms.join(', ')}` : undefined}
+        />
+        <datalist id="class-room-options">
+          {rooms.map((r) => (
+            <option key={r} value={r} />
+          ))}
+        </datalist>
         <TextField label="Sig'im" type="number" min={1} placeholder="20" suffix="kishi" className="sm:col-span-3" {...form.field('capacity')} error={form.errors.capacity} />
         {!session && (
           <SelectField

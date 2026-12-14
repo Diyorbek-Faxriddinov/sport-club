@@ -123,7 +123,7 @@ export default function AttendancePage() {
         </Card>
 
         {/* ── Ro'yxat ── */}
-        <Card className="relative min-h-[420px] overflow-hidden">
+        <Card className="@container relative min-h-[420px] overflow-hidden">
           {!classId ? (
             <EmptyState icon={Users} title="Mashg'ulotni tanlang" description="Chap tomondagi ro'yxatdan mashg'ulotni tanlang." className="py-24" />
           ) : roster.isError ? (
@@ -172,13 +172,23 @@ export default function AttendancePage() {
                   )}
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {/* Nilsen H8: konteyner tor bo'lsa sanagichlar 2 ustunda — yozuvlar kesilmaydi */}
+                <div className="mt-4 grid grid-cols-2 gap-2 @xl:grid-cols-4">
                   <Counter label="Keldi" value={counts.present} color="#10b981" />
                   <Counter label="Kechikdi" value={counts.late} color="#f59e0b" />
                   <Counter label="Kelmadi" value={counts.absent} color="#f43f5e" />
                   <Counter label="Belgilanmagan" value={counts.none} color="#94a3b8" />
                 </div>
                 <ProgressBar value={entries.length ? ((entries.length - counts.none) / entries.length) * 100 : 0} className="mt-3" height="h-2" />
+                {/* Nilsen H6: yorliqlar sig'maydigan kenglikda ikonkalar izohi — eslab qolish shart emas */}
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-muted @2xl:hidden">
+                  {OPTIONS.map((o) => (
+                    <span key={o.value} className="inline-flex items-center gap-1.5">
+                      <o.icon className="size-3.5" strokeWidth={2.5} />
+                      {o.label}
+                    </span>
+                  ))}
+                </div>
               </div>
 
               {!editable && (
@@ -319,6 +329,8 @@ function RosterRow({ e, index, value, disabled, changed, onChange }: RowProps) {
               type="button"
               role="radio"
               aria-checked={on}
+              aria-label={o.label}
+              title={o.label}
               disabled={disabled}
               whileTap={{ scale: 0.9 }}
               onClick={() => onChange(on ? null : o.value)}
@@ -328,7 +340,8 @@ function RosterRow({ e, index, value, disabled, changed, onChange }: RowProps) {
               )}
             >
               <o.icon className="size-4" strokeWidth={2.5} />
-              <span className="sm:hidden xl:inline">{o.label}</span>
+              {/* Nilsen H6: yorliq ekran emas, ro'yxat kengligiga qarab ko'rinadi; ikonka yonida doim nom bor */}
+              <span className="sm:hidden @2xl:inline">{o.label}</span>
             </motion.button>
           );
         })}

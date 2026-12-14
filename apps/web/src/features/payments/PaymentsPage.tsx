@@ -1,6 +1,6 @@
 import type { Payment, PaymentMethod, PaymentStatus } from '@sportklub/shared';
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '@sportklub/shared';
-import { CircleCheck, Clock, Hash, Plus, Receipt, Trash2, Wallet } from 'lucide-react';
+import { CircleCheck, Clock, FilterX, Hash, Plus, Receipt, Trash2, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '@/api';
@@ -197,7 +197,28 @@ export default function PaymentsPage() {
               </div>
             </div>
           )}
-          empty={<EmptyState icon={Wallet} title="To'lovlar topilmadi" description="Tanlangan davr yoki filtrlar bo'yicha yozuv yo'q." />}
+          empty={
+            <EmptyState
+              icon={Wallet}
+              title="To'lovlar topilmadi"
+              description="Tanlangan davr yoki filtrlar bo'yicha yozuv yo'q."
+              action={
+                <Button
+                  variant="outline"
+                  icon={FilterX}
+                  onClick={() => {
+                    setSearch('');
+                    setStatus('all');
+                    setMethod('');
+                    setRange(rangeFromKey('all'));
+                    setPage(1);
+                  }}
+                >
+                  Filtrlarni tozalash
+                </Button>
+              }
+            />
+          }
         />
         {list.data && <Pagination page={list.data.page} pageSize={PAGE_SIZE} total={list.data.total} onChange={setPage} />}
       </Card>

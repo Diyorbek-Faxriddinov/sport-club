@@ -1,6 +1,6 @@
 import type { Client, ClientStatus } from '@sportklub/shared';
 import { CLIENT_STATUS_LABELS, GENDER_LABELS } from '@sportklub/shared';
-import { Plus, Users } from 'lucide-react';
+import { FilterX, Plus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { api } from '@/api';
@@ -39,6 +39,7 @@ export default function ClientsPage() {
   const groupId = Number(params.get('group')) || undefined;
   const sort = params.get('sort') === 'recent' ? 'recent' : 'name';
   const page = Number(params.get('page')) || 1;
+  const filtered = !!search || status !== 'all' || !!groupId;
 
   const update = (patch: Record<string, string | number | undefined>) => {
     const next = new URLSearchParams(params);
@@ -179,9 +180,14 @@ export default function ClientsPage() {
               <EmptyState
                 icon={Users}
                 title="Mijoz topilmadi"
-                description={search || status !== 'all' || groupId ? "Filtrlarni o'zgartirib ko'ring." : "Birinchi mijozni qo'shing va klubingizni boshqarishni boshlang."}
+                description={filtered ? "Tanlangan filtrlar bo'yicha mijoz yo'q." : "Birinchi mijozni qo'shing va klubingizni boshqarishni boshlang."}
                 action={
-                  canManage && !search ? (
+                  // Nilsen H3: foydalanuvchi bir bosishda boshlang'ich holatga qaytadi
+                  filtered ? (
+                    <Button variant="outline" icon={FilterX} onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+                      Filtrlarni tozalash
+                    </Button>
+                  ) : canManage ? (
                     <Button icon={Plus} onClick={() => setCreateOpen(true)}>
                       Yangi mijoz
                     </Button>
