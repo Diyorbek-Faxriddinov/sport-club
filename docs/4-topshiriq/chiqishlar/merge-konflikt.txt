@@ -1,0 +1,27 @@
+$ git merge --no-ff docs/changelog
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Automatic merge failed; fix conflicts and then commit the result.
+
+$ git status --short
+A  CHANGELOG.md
+UU README.md
+A  SECURITY.md
+
+$ git diff README.md
+diff --cc README.md
+index 93fe3b5,88a5184..0000000
+--- a/README.md
++++ b/README.md
+@@@ -119,7 -121,7 +121,11 @@@ Mock server va backend bir xil ishlaydi
+  ## Backend
+  
+  - **Stek:** Express 5, MySQL 8, Drizzle ORM, JWT (`jsonwebtoken`), `bcryptjs`, `helmet`.
+++<<<<<<< HEAD
+ +- **Xavfsizlik:** parollar bcrypt bilan saqlanadi; parol siyosati — 8–72 bayt, kamida bitta harf va bitta raqam (72 baytdan uzun parol bcrypt'da kesilib qolardi). Bitta IP'dan 15 daqiqada 30 ta muvaffaqiyatsiz kirishdan so'ng 429 qaytadi (`LOGIN_IP_MAX_FAILURES`). CSV eksportda `= + - @` bilan boshlanuvchi katakchalar formula sifatida ishlamaydi. Har so'rovda token tekshiriladi va foydalanuvchi bazadan qayta o'qiladi, shuning uchun o'chirilgan akkaunt darhol kirolmay qoladi. Login bloklash bazada saqlanadi (server qayta ishga tushsa ham amal qiladi). Mavjud bo'lmagan login uchun ham bcrypt ishlaydi, shuning uchun javob vaqtidan login borligini bilib bo'lmaydi. Barcha SQL so'rovlar parametrli.
+++=======
++ - **Xavfsizlik:** parollar bcrypt bilan saqlanadi. Har so'rovda token tekshiriladi va foydalanuvchi bazadan qayta o'qiladi, shuning uchun o'chirilgan akkaunt darhol kirolmay qoladi. Login bloklash bazada saqlanadi (server qayta ishga tushsa ham amal qiladi). Mavjud bo'lmagan login uchun ham bcrypt ishlaydi, shuning uchun javob vaqtidan login borligini bilib bo'lmaydi. Barcha SQL so'rovlar parametrli. Zaiflik haqida xabar berish tartibi — [SECURITY.md](SECURITY.md).
+++>>>>>>> docs/changelog
+  - **Yaxlitlik:** tashqi kalitlar (FK), CHECK cheklovlari (tugash ≥ boshlanish, summa > 0), noyob indekslar (telefon, login, davomat), abonement va davomat tranzaksiyada yoziladi.
+  - **Vaqt:** vaqt belgilari UTC'da, sanalar klubning mahalliy kalendar sanasi sifatida saqlanadi.
+  - **Testlar:** `apps/api/test/api.test.ts` frontendning o'z HTTP klienti orqali haqiqiy serverga murojaat qiladi. Shuning uchun u kontrakt testi vazifasini ham bajaradi.

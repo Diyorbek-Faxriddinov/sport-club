@@ -1,0 +1,51 @@
+▶ Oq quti: passwordIssue() — barcha tarmoqlar
+  ✔ B1 rost: 7 belgi → «kamida 8 belgi» (1.492ms)
+  ✔ B1 rost: bo‘sh satr → «kamida 8 belgi» (0.1509ms)
+  ✔ B1 yolg‘on: aynan 8 belgi o‘tadi (0.4594ms)
+  ✔ B1: emoji bitta belgi sanaladi (UTF-16 juftligi ikki emas) (0.1206ms)
+  ✔ B2 yolg‘on: aynan 72 bayt (lotin) o‘tadi (0.2206ms)
+  ✔ B2 rost: 73 bayt (lotin) → «juda uzun» (0.1211ms)
+  ✔ B2 yolg‘on: kirill 35×2 + 2 = 72 bayt o‘tadi (0.2656ms)
+  ✔ B2 rost: kirill 36×2 + 1 = 73 bayt (atigi 37 belgi) → «juda uzun» (0.1296ms)
+  ✔ B3 rost: faqat raqamlar → «bitta harf» (0.0987ms)
+  ✔ B3 rost: raqam + belgilar, harfsiz → «bitta harf» (0.0803ms)
+  ✔ B3 yolg‘on: Unicode harf (o‘zbek kirill) ham harf hisoblanadi (0.083ms)
+  ✔ B4 rost: faqat harflar → «bitta raqam» (0.078ms)
+  ✔ B5: harf + raqam + maxsus belgi → null (xato yo‘q) (0.1119ms)
+  ✔ tekshiruv tartibi: bir nechta qoida buzilsa birinchisi qaytadi (0.1092ms)
+  ✔ konstantalar hujjatdagi qiymatlarga mos (0.0875ms)
+  ✔ zod sxemasi passwordIssue xabarini maydon xatosi sifatida beradi (3.1928ms)
+✔ Oq quti: passwordIssue() — barcha tarmoqlar (8.4486ms)
+▶ Oq quti: FailureLimiter — IP bo‘yicha cheklov
+  ✔ chegaradan past: 2 ta xato (limit 3) → bloklanmaydi (0.4085ms)
+  ✔ chegarada: 3-xatodan keyin bloklanadi, kutish = birinchi xato + oyna − hozir (0.1568ms)
+  ✔ kalitlar mustaqil: bir IP bloklansa, boshqasi bloklanmaydi (0.185ms)
+  ✔ sirpanuvchi oyna: eng eski xato oynadan chiqqach blok ochiladi (0.1263ms)
+  ✔ oyna to‘liq tugasa kalit xotiradan o‘chiriladi (xotira o‘smaydi) (0.0914ms)
+  ✔ standart soat (Date.now) bilan ham ishlaydi (0.1164ms)
+✔ Oq quti: FailureLimiter — IP bo‘yicha cheklov (1.3131ms)
+ℹ tests 22
+ℹ suites 2
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 475.325
+ℹ start of coverage report
+ℹ -------------------------------------------------------------------
+ℹ file               | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------------
+ℹ src                |        |          |         | 
+ℹ  lib               |        |          |         | 
+ℹ   rate-limit.ts    | 100.00 |   100.00 |  100.00 | 
+ℹ ..                 |        |          |         | 
+ℹ  ..                |        |          |         | 
+ℹ   packages         |        |          |         | 
+ℹ    shared          |        |          |         | 
+ℹ     src            |        |          |         | 
+ℹ      password.ts   |  73.68 |   100.00 |  100.00 | 1-5
+ℹ -------------------------------------------------------------------
+ℹ all files          |  91.23 |   100.00 |  100.00 | 
+ℹ -------------------------------------------------------------------
+ℹ end of coverage report

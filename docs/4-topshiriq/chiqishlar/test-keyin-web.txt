@@ -1,0 +1,23 @@
+
+> @sportklub/web@0.1.0 test
+> tsx --test test/exporters.test.ts
+
+▶ Factory Method: ExporterFactory
+  ✔ format bo‘yicha to‘g‘ri sinf yaratiladi (1.0099ms)
+  ✔ CSV: BOM, ";" ajratkich, maxsus belgilar qo‘shtirnoqda (0.2288ms)
+  ✔ JSON: ustun nomlari kalit bo‘ladi, bo‘sh katak null (0.728ms)
+  ✔ HTML: sarlavha, yozuvlar soni va XSS himoyasi (0.5923ms)
+  ✔ yangi format ro‘yxatga olinadi — mijoz kodi o‘zgarmaydi (0.2252ms)
+✔ Factory Method: ExporterFactory (3.8025ms)
+▶ Xavfsizlik: CSV formula in’eksiyasi
+  ✔ «=» bilan boshlangan matn formula sifatida bajarilmaydi (0.2023ms)
+  ✔ «+» va «@» bilan boshlangan matn ham himoyalanadi, sonlar o‘zgarmaydi (0.3244ms)
+✔ Xavfsizlik: CSV formula in’eksiyasi (0.8823ms)
+ℹ tests 7
+ℹ suites 2
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.8249

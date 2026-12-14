@@ -1,0 +1,176 @@
+▶ HTTP darajasi
+  ✔ health — ochiq (91.5513ms)
+  ✔ noma'lum endpoint → 404 (226.3547ms)
+  ✔ noto'g'ri JSON → 400 (6.0453ms)
+  ✔ soxta token → 401 (7.3848ms)
+  ✔ xavfsizlik sarlavhalari (helmet) (3.7503ms)
+✔ HTTP darajasi (2027.7059ms)
+▶ Autentifikatsiya
+  ✔ noto'g'ri parol → 401 va qolgan urinishlar (188.2008ms)
+  ✔ tokensiz so‘rov → 401 (3.9227ms)
+  ✔ kirish: parol xeshi qaytmaydi, /me ishlaydi (179.8383ms)
+  ✔ 5 xato urinish → 429 blok (bazada saqlanadi) (868.0653ms)
+  ✔ parolni o'zgartirish (1230.0107ms)
+✔ Autentifikatsiya (2470.8778ms)
+▶ Administrator
+  ✔ dashboard (39.753ms)
+  ✔ mijozlar: ro'yxat, filtr, qidiruv, batafsil (101.8346ms)
+  ✔ mijoz yaratish: validatsiya, takroriy telefon, normallashtirish (85.4157ms)
+[xabarnoma] +998 90 123 45 67: «Oylik» abonementi rasmiylashtirildi: 2026-12-14 — 2027-01-12. To'lov: 350 000 so'm.
+  ✔ abonement: yaratish + to‘lov, ustma-ust, sanalar, o‘chirish qoidasi (104.1759ms)
+  ✔ to'lovli mijozni o'chirib bo'lmaydi (8.805ms)
+  ✔ jadval: to'qnashuv → 409, force, takrorlash (112.8688ms)
+  ✔ davomat: belgilash, olib tashlash, kelajakka taqiq (86.4812ms)
+  ✔ to'lovlar: jami, kelajak sanasi, holat (49.1501ms)
+  ✔ hisobotlar (40.9129ms)
+  ✔ katalog: tarif va guruh qoidalari (146.8657ms)
+  ✔ xodimlar (577.3933ms)
+  ✔ audit jurnali (16.9911ms)
+✔ Administrator (1545.4267ms)
+▶ Rollar va ruxsatlar
+  ✔ murabbiy: faqat o'z mashg'ulotlari (426.9938ms)
+  ✔ mijoz: portal va faqat o'z guruhi jadvali (242.611ms)
+  ✔ buxgalter: to'lov qo'sha oladi, mijoz qo'sha olmaydi (241.489ms)
+  ✔ egasi: hisobotlar ha, xodimlar yo'q (194.6198ms)
+✔ Rollar va ruxsatlar (1106.3148ms)
+▶ 3-topshiriq: topilgan nuqsonlar (QC)
+  ✔ TC-09: kelajakdagi tug'ilgan sana rad etiladi (8.6188ms)
+  ✔ TC-10: «1 zal» va «1-zal» bitta zal — to'qnashuv aniqlanadi (37.2831ms)
+  ✔ TC-11: kelajakda mashg'uloti bor murabbiyni o'chirib qo'yib bo'lmaydi (28.1689ms)
+✔ 3-topshiriq: topilgan nuqsonlar (QC) (257.3889ms)
+[xabarnoma] +998 93 555 11 22: «Oylik» abonementi rasmiylashtirildi: 2026-12-14 — 2027-01-12. To'lov: 350 000 so'm.
+▶ 3-topshiriq: Facade + Observer (integratsiya)
+  ✔ abonement sotilganda audit va mijozga xabarnoma kuzatuvchilar orqali yoziladi (267.3664ms)
+✔ 3-topshiriq: Facade + Observer (integratsiya) (267.6908ms)
+▶ 4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegaralar)
+  ✔ P-01: 7 belgi (min − 1) → rad etiladi (9.7721ms)
+  ✔ P-02: 8 belgi (min) → qabul qilinadi (620.5936ms)
+  ✔ P-03: 9 belgi (min + 1) → qabul qilinadi (599.0186ms)
+  ✔ P-04: 40 belgi (to‘g‘ri sinf) → qabul qilinadi (531.3727ms)
+  ✔ P-05: 72 bayt (max) → qabul qilinadi (519.474ms)
+  ✔ P-06: 73 bayt (max + 1) → rad etiladi (6.872ms)
+  ✔ P-07: raqamsiz (I3) → rad etiladi (5.3766ms)
+  ✔ P-08: harfsiz (I4) → rad etiladi (6.4087ms)
+  ✔ P-09: bo‘sh (I5) → rad etiladi (5.7618ms)
+  ✔ P-10: 37 kirill belgi = 72 bayt (max) → qabul qilinadi (538.3797ms)
+  ✔ P-11: 37 kirill belgi = 73 bayt (max + 1, belgilar soni < 72) → rad etiladi (6.8765ms)
+  ✔ P-12: 80 belgili parol — bcrypt qirqishi (oxiri boshqa parol bilan kirib bo‘lmasligi kerak) (6.3635ms)
+✔ 4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegaralar) (3062.3862ms)
+▶ 4-topshiriq: in’eksiya hujumlari
+  ✔ S-01: login maydonida SQL-in’eksiya → 401 (321.7654ms)
+  ✔ S-02: mijoz qidiruvida SQL-in’eksiya bajarilmaydi (223.093ms)
+  ✔ S-03: LIKE maxsus belgilari (% va _) oddiy matn sifatida (15.9547ms)
+✔ 4-topshiriq: in’eksiya hujumlari (561.2974ms)
+▶ Issue #1: parol o‘zgarganda eski sessiyalar bekor qilinadi
+  ✔ o‘z parolini o‘zgartirgach eski token → 401, javobdagi yangi token ishlaydi (888.2433ms)
+  ✔ administrator xodim parolini tiklasa, xodimning eski tokeni → 401 (1056.6242ms)
+  ✔ parolsiz tahrirlash (ism o‘zgarishi) seansni uzmaydi (989.8933ms)
+✔ Issue #1: parol o‘zgarganda eski sessiyalar bekor qilinadi (2935.4039ms)
+[xabarnoma] sms kanali xatosi: tarmoq yo‘q
+▶ Abonement qoidalari (2-topshiriq refaktoringi)
+  ✔ holat: boshlanmagan / faol / tugagan (chegaralar bilan) (1.267ms)
+  ✔ ustma-ustlik: chegarada tegish ham ustma-ust hisoblanadi (0.2078ms)
+  ✔ findOverlap va 409 xabari (0.9117ms)
+✔ Abonement qoidalari (2-topshiriq refaktoringi) (4.0955ms)
+▶ Strategy: jadval to‘qnashuvlari
+  ✔ to‘qnashuv yo‘q: bo‘sh ro‘yxat, vaqt kesishmaydi, qoidalar yo‘q, hech qaysi qoida mos emas (0.8257ms)
+  ✔ qoidalar tartibi: murabbiy → zal → guruh, har mashg‘ulot uchun bitta xabar (0.3294ms)
+  ✔ zal nomi imlo farqiga sezgir emas (TC-10) (0.1908ms)
+  ✔ yangi qoida qo‘shish uchun detectConflicts o‘zgarmaydi (kengaytirish) (0.2936ms)
+✔ Strategy: jadval to‘qnashuvlari (1.8874ms)
+▶ Observer: hodisalar shinasi
+  ✔ barcha kuzatuvchilar obuna tartibida xabardor qilinadi; obunani bekor qilish ishlaydi (0.3646ms)
+  ✔ NotificationSubscriber kanalni bilmaydi va kanal xatosi amalni buzmaydi (17.6605ms)
+  ✔ kutilayotgan (to‘lanmagan) to‘lov uchun xabar yuborilmaydi (0.2092ms)
+✔ Observer: hodisalar shinasi (18.4337ms)
+▶ Oq quti: passwordIssue() — barcha tarmoqlar
+  ✔ B1 rost: 7 belgi → «kamida 8 belgi» (1.3983ms)
+  ✔ B1 rost: bo‘sh satr → «kamida 8 belgi» (0.1727ms)
+  ✔ B1 yolg‘on: aynan 8 belgi o‘tadi (0.522ms)
+  ✔ B1: emoji bitta belgi sanaladi (UTF-16 juftligi ikki emas) (0.1352ms)
+  ✔ B2 yolg‘on: aynan 72 bayt (lotin) o‘tadi (0.2682ms)
+  ✔ B2 rost: 73 bayt (lotin) → «juda uzun» (0.3932ms)
+  ✔ B2 yolg‘on: kirill 35×2 + 2 = 72 bayt o‘tadi (0.8191ms)
+  ✔ B2 rost: kirill 36×2 + 1 = 73 bayt (atigi 37 belgi) → «juda uzun» (0.3928ms)
+  ✔ B3 rost: faqat raqamlar → «bitta harf» (0.306ms)
+  ✔ B3 rost: raqam + belgilar, harfsiz → «bitta harf» (0.2989ms)
+  ✔ B3 yolg‘on: Unicode harf (o‘zbek kirill) ham harf hisoblanadi (0.2451ms)
+  ✔ B4 rost: faqat harflar → «bitta raqam» (0.1566ms)
+  ✔ B5: harf + raqam + maxsus belgi → null (xato yo‘q) (0.2683ms)
+  ✔ tekshiruv tartibi: bir nechta qoida buzilsa birinchisi qaytadi (0.1794ms)
+  ✔ konstantalar hujjatdagi qiymatlarga mos (0.1856ms)
+  ✔ zod sxemasi passwordIssue xabarini maydon xatosi sifatida beradi (4.4853ms)
+✔ Oq quti: passwordIssue() — barcha tarmoqlar (12.6ms)
+▶ Oq quti: FailureLimiter — IP bo‘yicha cheklov
+  ✔ chegaradan past: 2 ta xato (limit 3) → bloklanmaydi (0.5605ms)
+  ✔ chegarada: 3-xatodan keyin bloklanadi, kutish = birinchi xato + oyna − hozir (0.3466ms)
+  ✔ kalitlar mustaqil: bir IP bloklansa, boshqasi bloklanmaydi (0.3102ms)
+  ✔ sirpanuvchi oyna: eng eski xato oynadan chiqqach blok ochiladi (0.1752ms)
+  ✔ oyna to‘liq tugasa kalit xotiradan o‘chiriladi (xotira o‘smaydi) (0.153ms)
+  ✔ standart soat (Date.now) bilan ham ishlaydi (0.1655ms)
+✔ Oq quti: FailureLimiter — IP bo‘yicha cheklov (2.11ms)
+ℹ tests 80
+ℹ suites 14
+ℹ pass 80
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17184.7087
+ℹ start of coverage report
+ℹ ------------------------------------------------------------------------------------------
+ℹ file                      | line % | branch % | funcs % | uncovered lines
+ℹ ------------------------------------------------------------------------------------------
+ℹ src                       |        |          |         | 
+ℹ  app.ts                   |  81.16 |    75.00 |   66.67 | 28-40
+ℹ  config.ts                |  88.37 |    20.00 |  100.00 | 6-8 29-30
+ℹ  db                       |        |          |         | 
+ℹ   client.ts               |  97.22 |   100.00 |  100.00 | 1
+ℹ   migrate.ts              |  75.86 |    66.67 |   33.33 | 23-29
+ℹ   schema.ts               | 100.00 |   100.00 |   36.36 | 
+ℹ   seed.ts                 |  90.91 |    92.59 |   90.00 | 71-77
+ℹ  events                   |        |          |         | 
+ℹ   bus.ts                  | 100.00 |   100.00 |  100.00 | 
+ℹ   index.ts                | 100.00 |   100.00 |  100.00 | 
+ℹ   subscribers.ts          | 100.00 |    84.21 |  100.00 | 
+ℹ  lib                      |        |          |         | 
+ℹ   audit.ts                |  87.50 |   100.00 |  100.00 | 1-2
+ℹ   auth.ts                 |  98.82 |    89.47 |  100.00 | 1
+ℹ   format.ts               |  97.30 |    95.24 |  100.00 | 37
+ℹ   http.ts                 |  90.14 |    70.83 |  100.00 | 57-59 62-65
+ℹ   rate-limit.ts           | 100.00 |   100.00 |  100.00 | 
+ℹ  routes                   |        |          |         | 
+ℹ   audit.ts                |  97.44 |    77.78 |  100.00 | 1
+ℹ   auth.ts                 | 100.00 |    91.67 |  100.00 | 
+ℹ   catalog.ts              |  87.40 |    78.57 |   76.92 | 1 46-52 92 107-113
+ℹ   classes.ts              |  86.71 |    81.82 |   93.75 | 1 48-50 107-118 158-160 162-165
+ℹ   clients.ts              |  95.80 |    83.33 |  100.00 | 1 114-117
+ℹ   dashboard.ts            |  99.17 |    89.47 |  100.00 | 1
+ℹ   memberships.ts          |  93.10 |    45.45 |   75.00 | 53-56
+ℹ   payments.ts             |  98.95 |    62.50 |  100.00 | 1
+ℹ   portal.ts               |  98.46 |    69.23 |  100.00 | 1
+ℹ   reports.ts              |  99.13 |    85.71 |  100.00 | 1
+ℹ   users.ts                |  98.91 |    84.85 |  100.00 | 1
+ℹ  services                 |        |          |         | 
+ℹ   membership-sales.ts     | 100.00 |    80.00 |  100.00 | 
+ℹ   read.ts                 |  99.42 |    85.45 |  100.00 | 1 342
+ℹ ..                        |        |          |         | 
+ℹ  ..                       |        |          |         | 
+ℹ   packages                |        |          |         | 
+ℹ    shared                 |        |          |         | 
+ℹ     src                   |        |          |         | 
+ℹ      conflicts.ts         |  59.76 |   100.00 |  100.00 | 1-2 4-9 11-21 23-30 32-37
+ℹ      dates.ts             |  85.92 |   100.00 |   85.71 | 1-4 65-67 69-71
+ℹ      demo                 |        |          |         | 
+ℹ       index.ts            | 100.00 |   100.00 |  100.00 | 
+ℹ       seed.ts             | 100.00 |    95.00 |  100.00 | 
+ℹ      index.ts             | 100.00 |   100.00 |  100.00 | 
+ℹ      labels.ts            |  85.48 |   100.00 |  100.00 | 1-9
+ℹ      password.ts          |  68.42 |   100.00 |  100.00 | 1-5 13
+ℹ      roles.ts             |  97.50 |   100.00 |  100.00 | 38
+ℹ      rules.ts             |  93.75 |   100.00 |  100.00 | 1-2
+ℹ      schemas.ts           |  94.84 |   100.00 |  100.00 | 203-213
+ℹ ------------------------------------------------------------------------------------------
+ℹ all files                 |  94.50 |    87.11 |   90.91 | 
+ℹ ------------------------------------------------------------------------------------------
+ℹ end of coverage report

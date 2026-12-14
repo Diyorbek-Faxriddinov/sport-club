@@ -1,0 +1,283 @@
+{
+  "parts": {
+    "Backend (API)": {
+      "files": 28,
+      "loc": 2329,
+      "functions": 218
+    },
+    "Frontend (UI)": {
+      "files": 76,
+      "loc": 9139,
+      "functions": 1090
+    },
+    "Umumiy (shared)": {
+      "files": 12,
+      "loc": 1276,
+      "functions": 65
+    }
+  },
+  "totalLoc": 12744,
+  "functions": 1373,
+  "avgCc": 2,
+  "medianCc": 1,
+  "maxCc": 38,
+  "over10": 22,
+  "bands": {
+    "1–5": 1292,
+    "6–10": 59,
+    "11–20": 18,
+    ">20": 4
+  },
+  "top": [
+    {
+      "part": "Umumiy (shared)",
+      "file": "packages/shared/src/demo/seed.ts",
+      "line": 30,
+      "name": "createDemoData",
+      "cc": 38
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/clients/ClientDetailPage.tsx",
+      "line": 46,
+      "name": "ClientDetailPage",
+      "cc": 32
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/attendance/AttendancePage.tsx",
+      "line": 30,
+      "name": "AttendancePage",
+      "cc": 24
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/dashboard/AdminDashboard.tsx",
+      "line": 26,
+      "name": "AdminDashboard",
+      "cc": 21
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/reports/ReportsPage.tsx",
+      "line": 28,
+      "name": "ReportsPage",
+      "cc": 20
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/api/mock/server.ts",
+      "line": 785,
+      "name": "(query callback)",
+      "cc": 19
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/clients/ClientsPage.tsx",
+      "line": 30,
+      "name": "ClientsPage",
+      "cc": 17
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/portal/PortalPage.tsx",
+      "line": 131,
+      "name": "PassCard",
+      "cc": 16
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/schedule/SchedulePage.tsx",
+      "line": 35,
+      "name": "SchedulePage",
+      "cc": 16
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/api/mock/server.ts",
+      "line": 67,
+      "name": "indexes",
+      "cc": 15
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/memberships/MembershipFormModal.tsx",
+      "line": 30,
+      "name": "MembershipFormModal",
+      "cc": 14
+    },
+    {
+      "part": "Backend (API)",
+      "file": "apps/api/src/routes/auth.ts",
+      "line": 21,
+      "name": "(authRouter.post callback)",
+      "cc": 13
+    }
+  ],
+  "over10List": [
+    {
+      "part": "Umumiy (shared)",
+      "file": "packages/shared/src/demo/seed.ts",
+      "line": 30,
+      "name": "createDemoData",
+      "cc": 38
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/clients/ClientDetailPage.tsx",
+      "line": 46,
+      "name": "ClientDetailPage",
+      "cc": 32
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/attendance/AttendancePage.tsx",
+      "line": 30,
+      "name": "AttendancePage",
+      "cc": 24
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/dashboard/AdminDashboard.tsx",
+      "line": 26,
+      "name": "AdminDashboard",
+      "cc": 21
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/reports/ReportsPage.tsx",
+      "line": 28,
+      "name": "ReportsPage",
+      "cc": 20
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/api/mock/server.ts",
+      "line": 785,
+      "name": "(query callback)",
+      "cc": 19
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/clients/ClientsPage.tsx",
+      "line": 30,
+      "name": "ClientsPage",
+      "cc": 17
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/portal/PortalPage.tsx",
+      "line": 131,
+      "name": "PassCard",
+      "cc": 16
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/schedule/SchedulePage.tsx",
+      "line": 35,
+      "name": "SchedulePage",
+      "cc": 16
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/api/mock/server.ts",
+      "line": 67,
+      "name": "indexes",
+      "cc": 15
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/memberships/MembershipFormModal.tsx",
+      "line": 30,
+      "name": "MembershipFormModal",
+      "cc": 14
+    },
+    {
+      "part": "Backend (API)",
+      "file": "apps/api/src/routes/auth.ts",
+      "line": 21,
+      "name": "(authRouter.post callback)",
+      "cc": 13
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/api/mock/server.ts",
+      "line": 743,
+      "name": "(payments.filter callback)",
+      "cc": 13
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/schedule/ClassDetailModal.tsx",
+      "line": 22,
+      "name": "ClassDetailModal",
+      "cc": 13
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/components/ui/DataTable.tsx",
+      "line": 30,
+      "name": "DataTable",
+      "cc": 12
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/features/staff/StaffPage.tsx",
+      "line": 114,
+      "name": "UserFormModal",
+      "cc": 12
+    },
+    {
+      "part": "Backend (API)",
+      "file": "apps/api/src/routes/users.ts",
+      "line": 66,
+      "name": "(usersRouter.put callback)",
+      "cc": 11
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/api/http.ts",
+      "line": 8,
+      "name": "request",
+      "cc": 11
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/api/mock/server.ts",
+      "line": 883,
+      "name": "(mutation callback)",
+      "cc": 11
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/api/mock/server.ts",
+      "line": 916,
+      "name": "(query callback)",
+      "cc": 11
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/components/shared/ClientPicker.tsx",
+      "line": 20,
+      "name": "ClientPicker",
+      "cc": 11
+    },
+    {
+      "part": "Frontend (UI)",
+      "file": "apps/web/src/components/shared/StatCard.tsx",
+      "line": 29,
+      "name": "StatCard",
+      "cc": 11
+    }
+  ],
+  "byName": {
+    "publish (apps/api/src/events/bus.ts:43)": 2,
+    "findConflicts (apps/api/src/routes/classes.ts:65)": 2,
+    "weekStreak (apps/api/src/routes/portal.ts:14)": 4,
+    "sell (apps/api/src/services/membership-sales.ts:22)": 1,
+    "classConflicts (apps/web/src/api/mock/server.ts:347)": 1,
+    "detectConflicts (packages/shared/src/conflicts.ts:69)": 5,
+    "membershipStatus (packages/shared/src/rules.ts:13)": 3,
+    "findOverlap (packages/shared/src/rules.ts:23)": 1
+  }
+}

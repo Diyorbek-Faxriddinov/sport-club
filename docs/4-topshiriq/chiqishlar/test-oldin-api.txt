@@ -1,0 +1,216 @@
+
+> @sportklub/api@0.1.0 test
+> tsx --test test/patterns.test.ts test/api.test.ts
+
+▶ HTTP darajasi
+  ✔ health — ochiq (77.99ms)
+  ✔ noma'lum endpoint → 404 (190.8656ms)
+  ✔ noto'g'ri JSON → 400 (6.822ms)
+  ✔ soxta token → 401 (6.3416ms)
+  ✔ xavfsizlik sarlavhalari (helmet) (5.2178ms)
+✔ HTTP darajasi (1777.2601ms)
+▶ Autentifikatsiya
+  ✔ noto'g'ri parol → 401 va qolgan urinishlar (149.4287ms)
+  ✔ tokensiz so‘rov → 401 (4.4298ms)
+  ✔ kirish: parol xeshi qaytmaydi, /me ishlaydi (174.0532ms)
+  ✔ 5 xato urinish → 429 blok (bazada saqlanadi) (735.6501ms)
+  ✔ parolni o'zgartirish (961.6968ms)
+✔ Autentifikatsiya (2026.0688ms)
+▶ Administrator
+  ✔ dashboard (40.5401ms)
+  ✔ mijozlar: ro'yxat, filtr, qidiruv, batafsil (109.0755ms)
+  ✔ mijoz yaratish: validatsiya, takroriy telefon, normallashtirish (57.6733ms)
+[xabarnoma] +998 90 123 45 67: «Oylik» abonementi rasmiylashtirildi: 2026-12-14 — 2027-01-12. To'lov: 350 000 so'm.
+  ✔ abonement: yaratish + to‘lov, ustma-ust, sanalar, o‘chirish qoidasi (62.1502ms)
+  ✔ to'lovli mijozni o'chirib bo'lmaydi (9.9657ms)
+  ✔ jadval: to'qnashuv → 409, force, takrorlash (146.1214ms)
+  ✔ davomat: belgilash, olib tashlash, kelajakka taqiq (100.2498ms)
+  ✔ to'lovlar: jami, kelajak sanasi, holat (31.3886ms)
+  ✔ hisobotlar (35.6456ms)
+  ✔ katalog: tarif va guruh qoidalari (170.2568ms)
+  ✔ xodimlar (607.3427ms)
+  ✔ audit jurnali (20.4316ms)
+✔ Administrator (1535.5662ms)
+▶ Rollar va ruxsatlar
+  ✔ murabbiy: faqat o'z mashg'ulotlari (342.8076ms)
+  ✔ mijoz: portal va faqat o'z guruhi jadvali (215.593ms)
+  ✔ buxgalter: to'lov qo'sha oladi, mijoz qo'sha olmaydi (271.6321ms)
+  ✔ egasi: hisobotlar ha, xodimlar yo'q (193.4623ms)
+✔ Rollar va ruxsatlar (1024.0175ms)
+▶ 3-topshiriq: topilgan nuqsonlar (QC)
+  ✔ TC-09: kelajakdagi tug'ilgan sana rad etiladi (14.8941ms)
+  ✔ TC-10: «1 zal» va «1-zal» bitta zal — to'qnashuv aniqlanadi (18.7009ms)
+  ✔ TC-11: kelajakda mashg'uloti bor murabbiyni o'chirib qo'yib bo'lmaydi (20.0518ms)
+✔ 3-topshiriq: topilgan nuqsonlar (QC) (184.865ms)
+[xabarnoma] +998 93 555 11 22: «Oylik» abonementi rasmiylashtirildi: 2026-12-14 — 2027-01-12. To'lov: 350 000 so'm.
+▶ 3-topshiriq: Facade + Observer (integratsiya)
+  ✔ abonement sotilganda audit va mijozga xabarnoma kuzatuvchilar orqali yoziladi (224.7044ms)
+✔ 3-topshiriq: Facade + Observer (integratsiya) (224.8805ms)
+▶ 4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegaralar)
+  ✖ P-01: 7 belgi (min − 1) → rad etiladi (146.7426ms)
+  ✔ P-02: 8 belgi (min) → qabul qilinadi (427.2106ms)
+  ✔ P-03: 9 belgi (min + 1) → qabul qilinadi (437.2653ms)
+  ✔ P-04: 40 belgi (to‘g‘ri sinf) → qabul qilinadi (515.0822ms)
+  ✔ P-05: 72 bayt (max) → qabul qilinadi (482.7466ms)
+  ✖ P-06: 73 bayt (max + 1) → rad etiladi (175.8067ms)
+  ✖ P-07: raqamsiz (I3) → rad etiladi (124.9168ms)
+  ✖ P-08: harfsiz (I4) → rad etiladi (161.8224ms)
+  ✔ P-09: bo‘sh (I5) → rad etiladi (4.5576ms)
+  ✔ P-10: 37 kirill belgi = 72 bayt (max) → qabul qilinadi (433.5312ms)
+  ✖ P-11: 37 kirill belgi = 73 bayt (max + 1, belgilar soni < 72) → rad etiladi (142.9953ms)
+  ✖ P-12: 80 belgili parol — bcrypt qirqishi (oxiri boshqa parol bilan kirib bo‘lmasligi kerak) (655.5205ms)
+✖ 4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegaralar) (3871.374ms)
+▶ 4-topshiriq: in’eksiya hujumlari
+  ✔ S-01: login maydonida SQL-in’eksiya → 401 (298.0428ms)
+  ✖ S-02: mijoz qidiruvida SQL-in’eksiya → bo‘sh natija (186.4433ms)
+  ✔ S-03: LIKE maxsus belgilari (% va _) oddiy matn sifatida (27.2577ms)
+✖ 4-topshiriq: in’eksiya hujumlari (512.1919ms)
+[xabarnoma] sms kanali xatosi: tarmoq yo‘q
+▶ Abonement qoidalari (2-topshiriq refaktoringi)
+  ✔ holat: boshlanmagan / faol / tugagan (chegaralar bilan) (2.6593ms)
+  ✔ ustma-ustlik: chegarada tegish ham ustma-ust hisoblanadi (0.4631ms)
+  ✔ findOverlap va 409 xabari (1.3486ms)
+✔ Abonement qoidalari (2-topshiriq refaktoringi) (6.2855ms)
+▶ Strategy: jadval to‘qnashuvlari
+  ✔ to‘qnashuv yo‘q: bo‘sh ro‘yxat, vaqt kesishmaydi, qoidalar yo‘q, hech qaysi qoida mos emas (1.1519ms)
+  ✔ qoidalar tartibi: murabbiy → zal → guruh, har mashg‘ulot uchun bitta xabar (1.4909ms)
+  ✔ zal nomi imlo farqiga sezgir emas (TC-10) (0.3621ms)
+  ✔ yangi qoida qo‘shish uchun detectConflicts o‘zgarmaydi (kengaytirish) (0.4535ms)
+✔ Strategy: jadval to‘qnashuvlari (3.9514ms)
+▶ Observer: hodisalar shinasi
+  ✔ barcha kuzatuvchilar obuna tartibida xabardor qilinadi; obunani bekor qilish ishlaydi (0.5314ms)
+  ✔ NotificationSubscriber kanalni bilmaydi va kanal xatosi amalni buzmaydi (22.7018ms)
+  ✔ kutilayotgan (to‘lanmagan) to‘lov uchun xabar yuborilmaydi (0.5043ms)
+✔ Observer: hodisalar shinasi (24.2439ms)
+ℹ tests 55
+ℹ suites 11
+ℹ pass 48
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14168.4159
+
+✖ failing tests:
+
+test at test\api.test.ts:386:3
+✖ P-01: 7 belgi (min − 1) → rad etiladi (146.7426ms)
+  AssertionError [ERR_ASSERTION]: 422 xatosi kutilgan edi, lekin so'rov muvaffaqiyatli bo'ldi
+      at rejects (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:46:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:386:65)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1771:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test\api.test.ts:391:3
+✖ P-06: 73 bayt (max + 1) → rad etiladi (175.8067ms)
+  AssertionError [ERR_ASSERTION]: 422 xatosi kutilgan edi, lekin so'rov muvaffaqiyatli bo'ldi
+      at rejects (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:46:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:391:65)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test\api.test.ts:392:3
+✖ P-07: raqamsiz (I3) → rad etiladi (124.9168ms)
+  AssertionError [ERR_ASSERTION]: 422 xatosi kutilgan edi, lekin so'rov muvaffaqiyatli bo'ldi
+      at rejects (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:46:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:392:61)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test\api.test.ts:393:3
+✖ P-08: harfsiz (I4) → rad etiladi (161.8224ms)
+  AssertionError [ERR_ASSERTION]: 422 xatosi kutilgan edi, lekin so'rov muvaffaqiyatli bo'ldi
+      at rejects (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:46:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:393:60)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test\api.test.ts:396:3
+✖ P-11: 37 kirill belgi = 73 bayt (max + 1, belgilar soni < 72) → rad etiladi (142.9953ms)
+  AssertionError [ERR_ASSERTION]: 422 xatosi kutilgan edi, lekin so'rov muvaffaqiyatli bo'ldi
+      at rejects (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:46:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:396:103)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test\api.test.ts:397:3
+✖ P-12: 80 belgili parol — bcrypt qirqishi (oxiri boshqa parol bilan kirib bo‘lmasligi kerak) (655.5205ms)
+  AssertionError [ERR_ASSERTION]: 80 belgili parol qabul qilindi va oxiri boshqa parol bilan ham kirildi (bcrypt 72 baytdan keyingisini e’tiborsiz qoldirdi)
+      at TestContext.<anonymous> (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:410:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test\api.test.ts:420:3
+✖ S-02: mijoz qidiruvida SQL-in’eksiya → bo‘sh natija (186.4433ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 0
+  
+      at TestContext.<anonymous> (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:422:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path D:\Desktop\for Coding\raw_projects\sport-klub\apps\api
+npm error workspace @sportklub/api@0.1.0
+npm error location D:\Desktop\for Coding\raw_projects\sport-klub\apps\api
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c tsx --test test/patterns.test.ts test/api.test.ts

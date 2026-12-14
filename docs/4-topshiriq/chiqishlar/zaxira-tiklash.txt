@@ -1,0 +1,8 @@
+# XT-03: zaxira nusxa olish va tiklash sinovi (2026-12-14, MySQL 8.0, Windows 11)
+# Manba: sportklub_hisobot → mysqldump → vaqtinchalik sportklub_restore_test → yozuvlar soni solishtirildi → o'chirildi
+$ mysqldump --single-transaction --routines --triggers sportklub_hisobot > backup.sql
+$ mysql sportklub_restore_test < backup.sql
+jadvallar=11 yozuvlar=1431 dump_hajmi=99KB zaxira=0.21s tiklash=0.74s jami=0.95s
+solishtirish: mos (11/11 jadval, yozuvlar soni bir xil)
+__drizzle_migrations=2, attendance=846, audit_log=35, classes=203, clients=59, login_attempts=0, memberships=135, payments=135, plans=4, training_groups=5, users=7
+vaqtinchalik baza va dump o'chirildi

@@ -1,0 +1,47 @@
+$ git clone -q -c core.autocrlf=false https://github.com/Diyorbek-Faxriddinov/sport-club.git demo
+
+$ git status --short --branch
+## main...origin/main
+
+$ git switch -c demo/revert
+Switched to a new branch 'demo/revert'
+
+$ git status --short
+ M CHANGELOG.md
+
+$ git add CHANGELOG.md
+
+$ git status --short
+M  CHANGELOG.md
+
+$ git commit -q -m "docs: CHANGELOG'ga sinov qatori qo'shildi"
+
+$ git revert --no-edit HEAD
+[demo/revert 32213c8] Revert "docs: CHANGELOG'ga sinov qatori qo'shildi"
+ Date: Mon Dec 14 23:35:41 2026 +0500
+ 1 file changed, 1 deletion(-)
+
+$ git log --oneline --graph -3
+* 32213c8 Revert "docs: CHANGELOG'ga sinov qatori qo'shildi"
+* 017938c docs: CHANGELOG'ga sinov qatori qo'shildi
+*   8d0c63f Merge pull request #2: parol almashganda eski JWT sessiyalarni bekor qilish
+|\  
+
+$ git diff HEAD~2 --stat
+
+$ git switch main
+Your branch is up to date with 'origin/main'.
+Switched to branch 'main'
+
+$ git branch --list
+  demo/revert
+* main
+
+$ git tag -l
+v1.0
+v1.1.0
+v1.1.1
+
+$ git pull
+Already up to date.
+

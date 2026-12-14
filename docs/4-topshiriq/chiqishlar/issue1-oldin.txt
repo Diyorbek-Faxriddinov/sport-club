@@ -1,0 +1,170 @@
+
+> @sportklub/api@0.1.0 test
+> tsx --test test/patterns.test.ts test/security.unit.test.ts test/api.test.ts
+
+▶ HTTP darajasi
+  ✔ health — ochiq (65.998ms)
+  ✔ noma'lum endpoint → 404 (183.5013ms)
+  ✔ noto'g'ri JSON → 400 (7.2269ms)
+  ✔ soxta token → 401 (3.7022ms)
+  ✔ xavfsizlik sarlavhalari (helmet) (4.0188ms)
+✔ HTTP darajasi (1652.1766ms)
+▶ Autentifikatsiya
+  ✔ noto'g'ri parol → 401 va qolgan urinishlar (147.7494ms)
+  ✔ tokensiz so‘rov → 401 (4.6978ms)
+  ✔ kirish: parol xeshi qaytmaydi, /me ishlaydi (157.6987ms)
+  ✔ 5 xato urinish → 429 blok (bazada saqlanadi) (738.2567ms)
+  ✔ parolni o'zgartirish (881.5495ms)
+✔ Autentifikatsiya (1930.8207ms)
+▶ Administrator
+  ✔ dashboard (36.1813ms)
+  ✔ mijozlar: ro'yxat, filtr, qidiruv, batafsil (119.8255ms)
+  ✔ mijoz yaratish: validatsiya, takroriy telefon, normallashtirish (61.4535ms)
+[xabarnoma] +998 90 123 45 67: «Oylik» abonementi rasmiylashtirildi: 2026-12-14 — 2027-01-12. To'lov: 350 000 so'm.
+  ✔ abonement: yaratish + to‘lov, ustma-ust, sanalar, o‘chirish qoidasi (80.3888ms)
+  ✔ to'lovli mijozni o'chirib bo'lmaydi (9.205ms)
+  ✔ jadval: to'qnashuv → 409, force, takrorlash (151.6426ms)
+  ✔ davomat: belgilash, olib tashlash, kelajakka taqiq (114.9749ms)
+  ✔ to'lovlar: jami, kelajak sanasi, holat (63.7791ms)
+  ✔ hisobotlar (41.4763ms)
+  ✔ katalog: tarif va guruh qoidalari (166.2294ms)
+  ✔ xodimlar (498.7893ms)
+  ✔ audit jurnali (21.4558ms)
+✔ Administrator (1534.0495ms)
+▶ Rollar va ruxsatlar
+  ✔ murabbiy: faqat o'z mashg'ulotlari (337.7906ms)
+  ✔ mijoz: portal va faqat o'z guruhi jadvali (173.5918ms)
+  ✔ buxgalter: to'lov qo'sha oladi, mijoz qo'sha olmaydi (216.5941ms)
+  ✔ egasi: hisobotlar ha, xodimlar yo'q (184.6681ms)
+✔ Rollar va ruxsatlar (913.1971ms)
+▶ 3-topshiriq: topilgan nuqsonlar (QC)
+  ✔ TC-09: kelajakdagi tug'ilgan sana rad etiladi (10.8172ms)
+  ✔ TC-10: «1 zal» va «1-zal» bitta zal — to'qnashuv aniqlanadi (27.5294ms)
+  ✔ TC-11: kelajakda mashg'uloti bor murabbiyni o'chirib qo'yib bo'lmaydi (15.0552ms)
+✔ 3-topshiriq: topilgan nuqsonlar (QC) (169.2111ms)
+[xabarnoma] +998 93 555 11 22: «Oylik» abonementi rasmiylashtirildi: 2026-12-14 — 2027-01-12. To'lov: 350 000 so'm.
+▶ 3-topshiriq: Facade + Observer (integratsiya)
+  ✔ abonement sotilganda audit va mijozga xabarnoma kuzatuvchilar orqali yoziladi (224.347ms)
+✔ 3-topshiriq: Facade + Observer (integratsiya) (224.6068ms)
+▶ 4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegaralar)
+  ✔ P-01: 7 belgi (min − 1) → rad etiladi (6.7833ms)
+  ✔ P-02: 8 belgi (min) → qabul qilinadi (411.1316ms)
+  ✔ P-03: 9 belgi (min + 1) → qabul qilinadi (399.75ms)
+  ✔ P-04: 40 belgi (to‘g‘ri sinf) → qabul qilinadi (364.8066ms)
+  ✔ P-05: 72 bayt (max) → qabul qilinadi (415.1223ms)
+  ✔ P-06: 73 bayt (max + 1) → rad etiladi (7.945ms)
+  ✔ P-07: raqamsiz (I3) → rad etiladi (4.8317ms)
+  ✔ P-08: harfsiz (I4) → rad etiladi (12.5151ms)
+  ✔ P-09: bo‘sh (I5) → rad etiladi (15.6756ms)
+  ✔ P-10: 37 kirill belgi = 72 bayt (max) → qabul qilinadi (425.185ms)
+  ✔ P-11: 37 kirill belgi = 73 bayt (max + 1, belgilar soni < 72) → rad etiladi (18.5478ms)
+  ✔ P-12: 80 belgili parol — bcrypt qirqishi (oxiri boshqa parol bilan kirib bo‘lmasligi kerak) (6.1385ms)
+✔ 4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegaralar) (2208.3617ms)
+▶ 4-topshiriq: in’eksiya hujumlari
+  ✔ S-01: login maydonida SQL-in’eksiya → 401 (243.1902ms)
+  ✔ S-02: mijoz qidiruvida SQL-in’eksiya bajarilmaydi (182.1988ms)
+  ✔ S-03: LIKE maxsus belgilari (% va _) oddiy matn sifatida (12.7621ms)
+✔ 4-topshiriq: in’eksiya hujumlari (438.6403ms)
+▶ Issue #1: parol o‘zgarganda eski sessiyalar bekor qilinadi
+  ✖ o‘z parolini o‘zgartirgach eski token → 401, javobdagi yangi token ishlaydi (719.9764ms)
+  ✖ administrator xodim parolini tiklasa, xodimning eski tokeni → 401 (809.0781ms)
+  ✔ parolsiz tahrirlash (ism o‘zgarishi) seansni uzmaydi (836.5016ms)
+✖ Issue #1: parol o‘zgarganda eski sessiyalar bekor qilinadi (2366.1063ms)
+[xabarnoma] sms kanali xatosi: tarmoq yo‘q
+▶ Abonement qoidalari (2-topshiriq refaktoringi)
+  ✔ holat: boshlanmagan / faol / tugagan (chegaralar bilan) (0.8203ms)
+  ✔ ustma-ustlik: chegarada tegish ham ustma-ust hisoblanadi (0.1894ms)
+  ✔ findOverlap va 409 xabari (0.8954ms)
+✔ Abonement qoidalari (2-topshiriq refaktoringi) (3.137ms)
+▶ Strategy: jadval to‘qnashuvlari
+  ✔ to‘qnashuv yo‘q: bo‘sh ro‘yxat, vaqt kesishmaydi, qoidalar yo‘q, hech qaysi qoida mos emas (1.0515ms)
+  ✔ qoidalar tartibi: murabbiy → zal → guruh, har mashg‘ulot uchun bitta xabar (1.2507ms)
+  ✔ zal nomi imlo farqiga sezgir emas (TC-10) (0.3437ms)
+  ✔ yangi qoida qo‘shish uchun detectConflicts o‘zgarmaydi (kengaytirish) (0.4884ms)
+✔ Strategy: jadval to‘qnashuvlari (3.9748ms)
+▶ Observer: hodisalar shinasi
+  ✔ barcha kuzatuvchilar obuna tartibida xabardor qilinadi; obunani bekor qilish ishlaydi (0.5248ms)
+  ✔ NotificationSubscriber kanalni bilmaydi va kanal xatosi amalni buzmaydi (21.656ms)
+  ✔ kutilayotgan (to‘lanmagan) to‘lov uchun xabar yuborilmaydi (0.2512ms)
+✔ Observer: hodisalar shinasi (22.7885ms)
+▶ Oq quti: passwordIssue() — barcha tarmoqlar
+  ✔ B1 rost: 7 belgi → «kamida 8 belgi» (1.4119ms)
+  ✔ B1 rost: bo‘sh satr → «kamida 8 belgi» (0.191ms)
+  ✔ B1 yolg‘on: aynan 8 belgi o‘tadi (1.1147ms)
+  ✔ B1: emoji bitta belgi sanaladi (UTF-16 juftligi ikki emas) (0.4221ms)
+  ✔ B2 yolg‘on: aynan 72 bayt (lotin) o‘tadi (0.5349ms)
+  ✔ B2 rost: 73 bayt (lotin) → «juda uzun» (0.2969ms)
+  ✔ B2 yolg‘on: kirill 35×2 + 2 = 72 bayt o‘tadi (0.5934ms)
+  ✔ B2 rost: kirill 36×2 + 1 = 73 bayt (atigi 37 belgi) → «juda uzun» (0.2623ms)
+  ✔ B3 rost: faqat raqamlar → «bitta harf» (0.2695ms)
+  ✔ B3 rost: raqam + belgilar, harfsiz → «bitta harf» (0.3156ms)
+  ✔ B3 yolg‘on: Unicode harf (o‘zbek kirill) ham harf hisoblanadi (0.1963ms)
+  ✔ B4 rost: faqat harflar → «bitta raqam» (0.2015ms)
+  ✔ B5: harf + raqam + maxsus belgi → null (xato yo‘q) (0.2978ms)
+  ✔ tekshiruv tartibi: bir nechta qoida buzilsa birinchisi qaytadi (0.163ms)
+  ✔ konstantalar hujjatdagi qiymatlarga mos (0.1676ms)
+  ✔ zod sxemasi passwordIssue xabarini maydon xatosi sifatida beradi (4.3681ms)
+✔ Oq quti: passwordIssue() — barcha tarmoqlar (13.2385ms)
+▶ Oq quti: FailureLimiter — IP bo‘yicha cheklov
+  ✔ chegaradan past: 2 ta xato (limit 3) → bloklanmaydi (0.588ms)
+  ✔ chegarada: 3-xatodan keyin bloklanadi, kutish = birinchi xato + oyna − hozir (0.2121ms)
+  ✔ kalitlar mustaqil: bir IP bloklansa, boshqasi bloklanmaydi (0.2721ms)
+  ✔ sirpanuvchi oyna: eng eski xato oynadan chiqqach blok ochiladi (0.2361ms)
+  ✔ oyna to‘liq tugasa kalit xotiradan o‘chiriladi (xotira o‘smaydi) (0.1732ms)
+  ✔ standart soat (Date.now) bilan ham ishlaydi (0.1504ms)
+✔ Oq quti: FailureLimiter — IP bo‘yicha cheklov (1.9465ms)
+ℹ tests 80
+ℹ suites 14
+ℹ pass 78
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14284.6531
+
+✖ failing tests:
+
+test at test\api.test.ts:439:3
+✖ o‘z parolini o‘zgartirgach eski token → 401, javobdagi yangi token ishlaydi (719.9764ms)
+  AssertionError [ERR_ASSERTION]: parol o‘zgargach eski token hali ham ishlayapti
+  
+  true !== false
+  
+      at TestContext.<anonymous> (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:451:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1771:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\api.test.ts:455:3
+✖ administrator xodim parolini tiklasa, xodimning eski tokeni → 401 (809.0781ms)
+  AssertionError [ERR_ASSERTION]: parol tiklangach xodimning eski tokeni hali ham ishlayapti
+  
+  true !== false
+  
+      at TestContext.<anonymous> (D:\Desktop\for Coding\raw_projects\sport-klub\apps\api\test\api.test.ts:465:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path D:\Desktop\for Coding\raw_projects\sport-klub\apps\api
+npm error workspace @sportklub/api@0.1.0
+npm error location D:\Desktop\for Coding\raw_projects\sport-klub\apps\api
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c tsx --test test/patterns.test.ts test/security.unit.test.ts test/api.test.ts

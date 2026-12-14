@@ -1,0 +1,37 @@
+$ git log --graph --oneline --all --decorate
+* 125468f (HEAD -> main) chore(git): .mailmap — muallif nomi bir xil ko'rinishi uchun
+*   8d0c63f (tag: v1.1.1, origin/main, origin/HEAD) Merge pull request #2: parol almashganda eski JWT sessiyalarni bekor qilish
+|\  
+| * 031e922 (origin/fix/1-sessiyalarni-bekor-qilish, fix/1-sessiyalarni-bekor-qilish) fix(auth): parol almashganda eski JWT sessiyalar bekor qilinadi
+| * be2a48c test: Issue #1 — parol almashgach eski token amal qilishini ko'rsatuvchi testlar (RED)
+|/  
+*   4089255 (tag: v1.1.0) Merge branch 'docs/changelog': CHANGELOG.md va SECURITY.md
+|\  
+| * 2142ea6 (origin/docs/changelog, docs/changelog) docs: CHANGELOG.md va SECURITY.md qo'shildi, README'dan havolalar
+* |   fcdab81 Merge branch 'feature/4-xavfsizlik': xavfsizlik tuzatishlari, qora va oq quti testlari, CI
+|\ \  
+| |/  
+|/|   
+| * e4d2447 (origin/feature/4-xavfsizlik, feature/4-xavfsizlik) ci: GitHub Actions — typecheck, build, testlar (MySQL 8 servisi) va npm audit
+| * af62c70 fix(deps): react-router 7.18.7 ga yangilandi va lock fayl sinxronlandi (OWASP A06)
+| * 84932af docs(readme): xavfsizlik bo'limi parol siyosati, IP cheklovi va CSV himoyasi bilan yangilandi
+| * f157553 feat(security): IP bo'yicha muvaffaqiyatsiz kirishlar cheklovi va oq quti testlari
+| * a6c87d9 test(security): SQL in'eksiya va LIKE belgilariga qarshi qora quti testlari
+| * 19272ef fix(security): parol siyosati — 8–72 bayt, harf va raqam (bcrypt 72 bayt nuqsoni)
+| * ee6b115 fix(security): CSV eksportida formula in'eksiyasi bartaraf etildi (OWASP A03)
+|/  
+*   e6775fe (tag: v1.0) Merge branch 'feature/3-topshiriq': dizayn patternlari, UI tuzatishlari va sifat
+|\  
+| * 27bb6fe (origin/feature/3-topshiriq, feature/3-topshiriq) docs: 3-topshiriq hisoboti — UI loyihalash, dizayn patternlari va sifat
+| * 7d2685d chore(scripts): LOC va siklomatik murakkablik metrikalari skripti
+| * bc2db4d test: dizayn patternlari, biznes qoidalari va QC nuqsonlari uchun testlar
+| * 0d7e999 fix: kelajakdagi tug'ilgan sana va mashg'uloti bor murabbiyni o'chirish nuqsonlari
+| * 73b5693 fix(ui): Nilsen evristikalari bo'yicha qulaylik kamchiliklari tuzatildi
+| * b09e064 feat(web): eksport formatlari Factory Method bilan — CSV, JSON va chop etish (PDF)
+| * 360db58 refactor(api): abonement sotish MembershipSalesFacade ortiga olindi (Facade)
+| * 41b9bb0 feat(api): domen hodisalari shinasi qo'shildi — Observer (audit va xabarnoma)
+| * 30037dd refactor(shared): abonement va jadval qoidalari umumiy modulga ko'chirildi (Strategy)
+|/  
+* bf8bec3 docs: 2-topshiriq hisoboti — talablar, UML, arxitektura va refaktoring taklifi
+* e0c5566 chore: .gitignore'ga topshiriq briflari va test qamrovi fayllari qo'shildi
+* 79bca33 Initial commit

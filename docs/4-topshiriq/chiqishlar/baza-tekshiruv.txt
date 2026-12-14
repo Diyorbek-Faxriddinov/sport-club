@@ -1,0 +1,18 @@
+$ mysql sportklub_hisobot -e "SELECT COUNT(*) AS jami, SUM(password_hash REGEXP '^\$2[aby]\$10\$.{53}$') AS bcrypt_cost10, MIN(LENGTH(password_hash)) AS min_uzunlik FROM users; SELECT CONSTRAINT_NAME, CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA='sportklub_hisobot';"
++------+---------------+-------------+
+| jami | bcrypt_cost10 | min_uzunlik |
++------+---------------+-------------+
+|    7 |             7 |          60 |
++------+---------------+-------------+
++-----------------------+------------------------------+
+| CONSTRAINT_NAME       | CHECK_CLAUSE                 |
++-----------------------+------------------------------+
+| plans_duration_chk    | (`duration_days` > 0)        |
+| plans_price_chk       | (`price` >= 0)               |
+| classes_time_chk      | (`end_time` > `start_time`)  |
+| memberships_dates_chk | (`end_date` >= `start_date`) |
+| payments_amount_chk   | (`amount` > 0)               |
++-----------------------+------------------------------+
+
+$ NODE_ENV=production JWT_SECRET=qisqa npx tsx -e "import('./src/config.ts')"
+XATO: Ishlab chiqarishda JWT_SECRET kamida 32 belgidan iborat bo‘lishi shart

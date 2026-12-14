@@ -1,0 +1,123 @@
+
+> @sportklub/api@0.1.0 test
+> tsx --test test/patterns.test.ts test/security.unit.test.ts test/api.test.ts
+
+▶ HTTP darajasi
+  ✔ health — ochiq (69.0522ms)
+  ✔ noma'lum endpoint → 404 (193.31ms)
+  ✔ noto'g'ri JSON → 400 (6.9932ms)
+  ✔ soxta token → 401 (4.8319ms)
+  ✔ xavfsizlik sarlavhalari (helmet) (3.8784ms)
+✔ HTTP darajasi (1288.8238ms)
+▶ Autentifikatsiya
+  ✔ noto'g'ri parol → 401 va qolgan urinishlar (129.8772ms)
+  ✔ tokensiz so‘rov → 401 (4.1771ms)
+  ✔ kirish: parol xeshi qaytmaydi, /me ishlaydi (155.561ms)
+  ✔ 5 xato urinish → 429 blok (bazada saqlanadi) (683.38ms)
+  ✔ parolni o'zgartirish (923.3464ms)
+✔ Autentifikatsiya (1897.4108ms)
+▶ Administrator
+  ✔ dashboard (43.5037ms)
+  ✔ mijozlar: ro'yxat, filtr, qidiruv, batafsil (122.1778ms)
+  ✔ mijoz yaratish: validatsiya, takroriy telefon, normallashtirish (57.1575ms)
+[xabarnoma] +998 90 123 45 67: «Oylik» abonementi rasmiylashtirildi: 2026-12-14 — 2027-01-12. To'lov: 350 000 so'm.
+  ✔ abonement: yaratish + to‘lov, ustma-ust, sanalar, o‘chirish qoidasi (99.3609ms)
+  ✔ to'lovli mijozni o'chirib bo'lmaydi (7.7101ms)
+  ✔ jadval: to'qnashuv → 409, force, takrorlash (112.3464ms)
+  ✔ davomat: belgilash, olib tashlash, kelajakka taqiq (109.7375ms)
+  ✔ to'lovlar: jami, kelajak sanasi, holat (40.4418ms)
+  ✔ hisobotlar (39.3593ms)
+  ✔ katalog: tarif va guruh qoidalari (106.3699ms)
+  ✔ xodimlar (499.1945ms)
+  ✔ audit jurnali (26.3285ms)
+✔ Administrator (1395.5561ms)
+▶ Rollar va ruxsatlar
+  ✔ murabbiy: faqat o'z mashg'ulotlari (332.2426ms)
+  ✔ mijoz: portal va faqat o'z guruhi jadvali (180.998ms)
+  ✔ buxgalter: to'lov qo'sha oladi, mijoz qo'sha olmaydi (219.4236ms)
+  ✔ egasi: hisobotlar ha, xodimlar yo'q (167.8067ms)
+✔ Rollar va ruxsatlar (901.2281ms)
+▶ 3-topshiriq: topilgan nuqsonlar (QC)
+  ✔ TC-09: kelajakdagi tug'ilgan sana rad etiladi (6.2721ms)
+  ✔ TC-10: «1 zal» va «1-zal» bitta zal — to'qnashuv aniqlanadi (37.0846ms)
+  ✔ TC-11: kelajakda mashg'uloti bor murabbiyni o'chirib qo'yib bo'lmaydi (13.588ms)
+✔ 3-topshiriq: topilgan nuqsonlar (QC) (194.3289ms)
+[xabarnoma] +998 93 555 11 22: «Oylik» abonementi rasmiylashtirildi: 2026-12-14 — 2027-01-12. To'lov: 350 000 so'm.
+▶ 3-topshiriq: Facade + Observer (integratsiya)
+  ✔ abonement sotilganda audit va mijozga xabarnoma kuzatuvchilar orqali yoziladi (219.6558ms)
+✔ 3-topshiriq: Facade + Observer (integratsiya) (219.8468ms)
+▶ 4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegaralar)
+  ✔ P-01: 7 belgi (min − 1) → rad etiladi (6.7859ms)
+  ✔ P-02: 8 belgi (min) → qabul qilinadi (410.5939ms)
+  ✔ P-03: 9 belgi (min + 1) → qabul qilinadi (392.686ms)
+  ✔ P-04: 40 belgi (to‘g‘ri sinf) → qabul qilinadi (390.7533ms)
+  ✔ P-05: 72 bayt (max) → qabul qilinadi (412.3049ms)
+  ✔ P-06: 73 bayt (max + 1) → rad etiladi (5.4247ms)
+  ✔ P-07: raqamsiz (I3) → rad etiladi (11.676ms)
+  ✔ P-08: harfsiz (I4) → rad etiladi (4.6696ms)
+  ✔ P-09: bo‘sh (I5) → rad etiladi (5.2378ms)
+  ✔ P-10: 37 kirill belgi = 72 bayt (max) → qabul qilinadi (412.0219ms)
+  ✔ P-11: 37 kirill belgi = 73 bayt (max + 1, belgilar soni < 72) → rad etiladi (5.4591ms)
+  ✔ P-12: 80 belgili parol — bcrypt qirqishi (oxiri boshqa parol bilan kirib bo‘lmasligi kerak) (5.0466ms)
+✔ 4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegaralar) (2206.9435ms)
+▶ 4-topshiriq: in’eksiya hujumlari
+  ✔ S-01: login maydonida SQL-in’eksiya → 401 (240.0351ms)
+  ✔ S-02: mijoz qidiruvida SQL-in’eksiya bajarilmaydi (200.1484ms)
+  ✔ S-03: LIKE maxsus belgilari (% va _) oddiy matn sifatida (24.0456ms)
+✔ 4-topshiriq: in’eksiya hujumlari (464.6068ms)
+▶ Issue #1: parol o‘zgarganda eski sessiyalar bekor qilinadi
+  ✔ o‘z parolini o‘zgartirgach eski token → 401, javobdagi yangi token ishlaydi (659.4277ms)
+  ✔ administrator xodim parolini tiklasa, xodimning eski tokeni → 401 (802.7499ms)
+  ✔ parolsiz tahrirlash (ism o‘zgarishi) seansni uzmaydi (710.4683ms)
+✔ Issue #1: parol o‘zgarganda eski sessiyalar bekor qilinadi (2173.0626ms)
+[xabarnoma] sms kanali xatosi: tarmoq yo‘q
+▶ Abonement qoidalari (2-topshiriq refaktoringi)
+  ✔ holat: boshlanmagan / faol / tugagan (chegaralar bilan) (0.6571ms)
+  ✔ ustma-ustlik: chegarada tegish ham ustma-ust hisoblanadi (0.1808ms)
+  ✔ findOverlap va 409 xabari (0.8259ms)
+✔ Abonement qoidalari (2-topshiriq refaktoringi) (2.6732ms)
+▶ Strategy: jadval to‘qnashuvlari
+  ✔ to‘qnashuv yo‘q: bo‘sh ro‘yxat, vaqt kesishmaydi, qoidalar yo‘q, hech qaysi qoida mos emas (0.5356ms)
+  ✔ qoidalar tartibi: murabbiy → zal → guruh, har mashg‘ulot uchun bitta xabar (0.29ms)
+  ✔ zal nomi imlo farqiga sezgir emas (TC-10) (0.1767ms)
+  ✔ yangi qoida qo‘shish uchun detectConflicts o‘zgarmaydi (kengaytirish) (0.2724ms)
+✔ Strategy: jadval to‘qnashuvlari (1.5346ms)
+▶ Observer: hodisalar shinasi
+  ✔ barcha kuzatuvchilar obuna tartibida xabardor qilinadi; obunani bekor qilish ishlaydi (0.3228ms)
+  ✔ NotificationSubscriber kanalni bilmaydi va kanal xatosi amalni buzmaydi (14.1461ms)
+  ✔ kutilayotgan (to‘lanmagan) to‘lov uchun xabar yuborilmaydi (0.1938ms)
+✔ Observer: hodisalar shinasi (14.8936ms)
+▶ Oq quti: passwordIssue() — barcha tarmoqlar
+  ✔ B1 rost: 7 belgi → «kamida 8 belgi» (0.9999ms)
+  ✔ B1 rost: bo‘sh satr → «kamida 8 belgi» (0.1429ms)
+  ✔ B1 yolg‘on: aynan 8 belgi o‘tadi (0.5116ms)
+  ✔ B1: emoji bitta belgi sanaladi (UTF-16 juftligi ikki emas) (0.1308ms)
+  ✔ B2 yolg‘on: aynan 72 bayt (lotin) o‘tadi (0.273ms)
+  ✔ B2 rost: 73 bayt (lotin) → «juda uzun» (0.1859ms)
+  ✔ B2 yolg‘on: kirill 35×2 + 2 = 72 bayt o‘tadi (0.5144ms)
+  ✔ B2 rost: kirill 36×2 + 1 = 73 bayt (atigi 37 belgi) → «juda uzun» (0.2751ms)
+  ✔ B3 rost: faqat raqamlar → «bitta harf» (0.2288ms)
+  ✔ B3 rost: raqam + belgilar, harfsiz → «bitta harf» (0.3168ms)
+  ✔ B3 yolg‘on: Unicode harf (o‘zbek kirill) ham harf hisoblanadi (0.3057ms)
+  ✔ B4 rost: faqat harflar → «bitta raqam» (0.2098ms)
+  ✔ B5: harf + raqam + maxsus belgi → null (xato yo‘q) (0.1434ms)
+  ✔ tekshiruv tartibi: bir nechta qoida buzilsa birinchisi qaytadi (0.1029ms)
+  ✔ konstantalar hujjatdagi qiymatlarga mos (0.106ms)
+  ✔ zod sxemasi passwordIssue xabarini maydon xatosi sifatida beradi (2.6158ms)
+✔ Oq quti: passwordIssue() — barcha tarmoqlar (8.6707ms)
+▶ Oq quti: FailureLimiter — IP bo‘yicha cheklov
+  ✔ chegaradan past: 2 ta xato (limit 3) → bloklanmaydi (0.3422ms)
+  ✔ chegarada: 3-xatodan keyin bloklanadi, kutish = birinchi xato + oyna − hozir (0.1561ms)
+  ✔ kalitlar mustaqil: bir IP bloklansa, boshqasi bloklanmaydi (0.1524ms)
+  ✔ sirpanuvchi oyna: eng eski xato oynadan chiqqach blok ochiladi (0.1462ms)
+  ✔ oyna to‘liq tugasa kalit xotiradan o‘chiriladi (xotira o‘smaydi) (0.1092ms)
+  ✔ standart soat (Date.now) bilan ham ishlaydi (0.103ms)
+✔ Oq quti: FailureLimiter — IP bo‘yicha cheklov (1.2334ms)
+ℹ tests 80
+ℹ suites 14
+ℹ pass 80
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12852.8404
