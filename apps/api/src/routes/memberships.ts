@@ -1,13 +1,14 @@
-import { addDays, membershipInputSchema } from '@sportklub/shared';
-import { and, eq, gte, lte, sql } from 'drizzle-orm';
+import { membershipInputSchema } from '@sportklub/shared';
+import { and, eq, sql } from 'drizzle-orm';
 import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../db/client';
-import { clients, memberships, payments, plans } from '../db/schema';
+import { memberships, payments } from '../db/schema';
 import { audit } from '../lib/audit';
 import { allow, me } from '../lib/auth';
-import { likeEscape, money, todayISO } from '../lib/format';
-import { fieldError, HttpError, idParam, notFound, validate } from '../lib/http';
+import { likeEscape, todayISO } from '../lib/format';
+import { HttpError, idParam, notFound, validate } from '../lib/http';
+import { membershipSales } from '../services/membership-sales';
 import { count, loadMemberships, paginate, whereAll } from '../services/read';
 
 export const membershipsRouter = Router();
@@ -37,47 +38,9 @@ membershipsRouter.get('/', allow('memberships.view'), async (req, res) => {
   res.json(paginate(items, total, q.page, q.pageSize));
 });
 
+// Facade: barcha quyi tizimlar (mijoz, tarif, ustma-ustlik, tranzaksiya, to'lov, hodisalar) MembershipSalesFacade ichida
 membershipsRouter.post('/', allow('memberships.manage'), async (req, res) => {
-  const user = me(req);
-  const v = validate(membershipInputSchema, req.body);
-  const [client] = await db.select().from(clients).where(eq(clients.id, v.clientId));
-  if (!client) throw notFound('Mijoz');
-  const [plan] = await db.select().from(plans).where(eq(plans.id, v.planId));
-  if (!plan) throw notFound('Tarif');
-  if (!plan.isActive) throw new HttpError(422, 'Bu tarif sotuvda emas');
-
-  const id = await db.transaction(async (tx) => {
-    // Ustma-ust tushadigan abonementni tranzaksiya ichida qulflab tekshiramiz
-    const [overlap] = await tx
-      .select({ startDate: memberships.startDate, endDate: memberships.endDate })
-      .from(memberships)
-      .where(and(eq(memberships.clientId, v.clientId), lte(memberships.startDate, v.endDate), gte(memberships.endDate, v.startDate)))
-      .limit(1)
-      .for('update');
-    if (overlap)
-      throw fieldError(
-        409,
-        `Bu davrda mijozning boshqa abonementi bor (${overlap.startDate} — ${overlap.endDate}). Yangisini ${addDays(overlap.endDate, 1)} dan boshlang.`,
-        'startDate',
-        'Mavjud abonement bilan ustma-ust',
-      );
-    const [{ id }] = await tx
-      .insert(memberships)
-      .values({ clientId: v.clientId, planId: v.planId, startDate: v.startDate, endDate: v.endDate, price: v.price, createdAt: new Date() })
-      .$returningId();
-    await audit(user.id, 'create', 'membership', id, `${client.fullName} — ${plan.name}`, tx);
-    if (v.recordPayment && v.price > 0) {
-      const [p] = await tx
-        .insert(payments)
-        .values({ clientId: v.clientId, membershipId: id, amount: v.price, method: v.paymentMethod, status: 'paid', paidOn: todayISO(), createdById: user.id, createdAt: new Date() })
-        .$returningId();
-      await audit(user.id, 'create', 'payment', p.id, `${client.fullName} — ${money(v.price)}`, tx);
-    }
-    return id;
-  });
-
-  const [m] = await loadMemberships({ where: sql`m.id = ${id}` });
-  res.status(201).json(m);
+  res.status(201).json(await membershipSales.sell(validate(membershipInputSchema, req.body), me(req).id));
 });
 
 membershipsRouter.delete('/:id', allow('memberships.manage'), async (req, res) => {

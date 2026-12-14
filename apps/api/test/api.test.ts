@@ -311,3 +311,54 @@ describe('Rollar va ruxsatlar', () => {
     await rejects(client.users.list(), 403);
   });
 });
+
+/**
+ * 3-topshiriq, 5-band: sifat nazorati (QC). Bu testlar avval yozilib, tuzatishdan OLDIN
+ * ishga tushirildi va yiqildi (nuqsonlar), so'ng kod tuzatildi (hisobotdagi 3-jadval).
+ */
+describe('3-topshiriq: topilgan nuqsonlar (QC)', () => {
+  before(async () => {
+    await as('admin', 'admin123');
+  });
+
+  it("TC-09: kelajakdagi tug'ilgan sana rad etiladi", async () => {
+    const e = await rejects(client.clients.create({ fullName: 'Kelajak Mijoz', phone: '935557711', birthDate: shared.addDays(today, 30) } as never), 422);
+    assert.match(e.message, /tug'ilgan sana/i);
+  });
+
+  it("TC-10: «1 zal» va «1-zal» bitta zal — to'qnashuv aniqlanadi", async () => {
+    const week = await client.classes.list({ from: shared.startOfWeek(today), to: shared.addDays(shared.startOfWeek(today), 6) });
+    const busy = week.find((c) => c.room === '1-zal')!;
+    const coaches = await client.users.coaches();
+    // Boshqa murabbiy va guruhsiz — faqat zal bo'yicha to'qnashuv qolishi uchun
+    const busyCoaches = new Set(week.filter((c) => c.date === busy.date && shared.timesOverlap(c, busy)).map((c) => c.coachId));
+    const free = coaches.find((c) => !busyCoaches.has(c.id))!;
+    const e = await rejects(
+      client.classes.create({ title: 'Zal testi', date: busy.date, startTime: busy.startTime, endTime: busy.endTime, coachId: free.id, groupId: null, room: '1 zal', capacity: null, repeatWeeks: 0 }),
+      409,
+    );
+    assert.match(e.data!.conflicts![0]!, /1-zal band/);
+  });
+
+  it("TC-11: kelajakda mashg'uloti bor murabbiyni o'chirib qo'yib bo'lmaydi", async () => {
+    const users = await client.users.list();
+    const sardor = users.find((u) => u.username === 'sardor')!;
+    await rejects(client.users.update(sardor.id, { fullName: sardor.fullName, role: 'coach', phone: sardor.phone, clientId: null, isActive: false, password: null }), 409);
+  });
+});
+
+describe('3-topshiriq: Facade + Observer (integratsiya)', () => {
+  it('abonement sotilganda audit va mijozga xabarnoma kuzatuvchilar orqali yoziladi', async () => {
+    const { notifications } = await import('../src/events');
+    await as('admin', 'admin123');
+    const c = await client.clients.create({ fullName: 'Pattern Testov', phone: '935551122', groupId: null, gender: null, birthDate: null, note: null });
+    const plan = (await client.plans.list()).find((p) => p.name === 'Oylik')!;
+    const before = notifications.sent.length;
+    const m = await client.memberships.create({ clientId: c.id, planId: plan.id, startDate: today, endDate: shared.addDays(today, 29), price: plan.price, recordPayment: true, paymentMethod: 'cash' });
+    assert.equal(notifications.sent.length, before + 1);
+    assert.equal(notifications.sent.at(-1)!.phone, '+998 93 555 11 22');
+    const log = await client.audit.list({ search: 'Pattern Testov' });
+    assert.ok(log.items.some((a) => a.entity === 'membership' && a.entityId === m.id));
+    assert.ok(log.items.some((a) => a.entity === 'payment'));
+  });
+});

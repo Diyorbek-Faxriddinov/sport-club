@@ -70,7 +70,9 @@ usersRouter.put('/:id', allow('staff.manage'), async (req, res) => {
   if (!u) throw notFound('Foydalanuvchi');
   const v = validate(userUpdateSchema, req.body);
   if (u.id === actor.id && (v.role !== u.role || !v.isActive)) throw new HttpError(422, "O'z rolingizni o'zgartira yoki hisobingizni o'chira olmaysiz");
-  if (u.role === 'coach' && v.role !== 'coach' && (await db.select({ id: classes.id }).from(classes).where(and(eq(classes.coachId, id), gte(classes.date, todayISO()))).limit(1)).length)
+  // 3-topshiriq, TC-11: avval faqat rol o'zgarishi tekshirilardi — o'chirib qo'yish (isActive=false) ham shu qoidaga kiradi
+  const leavesCoaching = u.role === 'coach' && (v.role !== 'coach' || !v.isActive);
+  if (leavesCoaching && (await db.select({ id: classes.id }).from(classes).where(and(eq(classes.coachId, id), gte(classes.date, todayISO()))).limit(1)).length)
     throw new HttpError(409, "Murabbiyning rejalashtirilgan mashg'ulotlari bor. Avval ularni boshqa murabbiyga o'tkazing.");
   const clientId = await clientLink(v, id);
   await db

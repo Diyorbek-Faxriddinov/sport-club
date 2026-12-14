@@ -6,6 +6,7 @@ import {
   Briefcase,
   CalendarDays,
   ChartColumn,
+  CircleHelp,
   ClipboardCheck,
   Crown,
   Dumbbell,
@@ -311,6 +312,15 @@ export default function LoginPage() {
                 </motion.button>
               ))}
             </motion.div>
+
+            {/* Nilsen H10: yordam — parolni unutgan foydalanuvchi nima qilishini biladi */}
+            <p className="mt-6 flex items-start gap-2 rounded-xl bg-surface-2 px-3.5 py-3 text-[13px] text-muted">
+              <CircleHelp className="mt-0.5 size-4 shrink-0 text-subtle" />
+              <span>
+                Parolni unutdingizmi? Administrator <b className="text-ink">Xodimlar</b> bo'limida yangi parol o'rnatib beradi. Kirgandan keyin parolni{' '}
+                <b className="text-ink">Sozlamalar</b>da o'zgartiring.
+              </span>
+            </p>
           </motion.div>
         </div>
       </section>

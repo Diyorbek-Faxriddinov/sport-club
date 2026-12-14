@@ -1,5 +1,5 @@
 import type * as T from '@sportklub/shared';
-import { addDays, attendanceInputSchema, classInputSchema } from '@sportklub/shared';
+import { addDays, attendanceInputSchema, classInputSchema, detectConflicts, type ScheduledClass } from '@sportklub/shared';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
@@ -61,22 +61,10 @@ classesRouter.get('/', allow('schedule.view'), async (req, res) => {
   );
 });
 
-interface ConflictRow {
-  id: number;
-  title: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  coachId: number;
-  room: string | null;
-  groupId: number | null;
-  groupName: string | null;
-}
-
-/** Murabbiy, zal yoki guruh bo'yicha vaqt to'qnashuvlari (FR-11) */
+/** Murabbiy, zal yoki guruh bo'yicha vaqt to'qnashuvlari (FR-11). Qoidalar — shared/conflicts.ts (Strategy) */
 async function findConflicts(v: T.ClassInput, dates: string[], ignoreId?: number): Promise<string[]> {
-  const list = await rows<ConflictRow>(
-    sql`SELECT c.id, c.title, c.date, TIME_FORMAT(c.start_time, '%H:%i') AS startTime, TIME_FORMAT(c.end_time, '%H:%i') AS endTime,
+  const list = await rows<ScheduledClass>(
+    sql`SELECT c.title, c.date, TIME_FORMAT(c.start_time, '%H:%i') AS startTime, TIME_FORMAT(c.end_time, '%H:%i') AS endTime,
         c.coach_id AS coachId, c.room, c.group_id AS groupId, g.name AS groupName
       FROM classes c LEFT JOIN training_groups g ON g.id = c.group_id
       WHERE c.date IN (${sql.join(
@@ -85,14 +73,7 @@ async function findConflicts(v: T.ClassInput, dates: string[], ignoreId?: number
       )}) AND c.start_time < ${v.endTime} AND c.end_time > ${v.startTime} AND c.id <> ${ignoreId ?? 0}
       ORDER BY c.date, c.start_time`,
   );
-  const out: string[] = [];
-  for (const c of list) {
-    const when = `${c.date} ${c.startTime}–${c.endTime}`;
-    if (c.coachId === v.coachId) out.push(`Murabbiy band: «${c.title}» (${when})`);
-    else if (v.room && c.room === v.room) out.push(`${c.room} band: «${c.title}» (${when})`);
-    else if (v.groupId && c.groupId === v.groupId) out.push(`${c.groupName} guruhida boshqa mashg'ulot: «${c.title}» (${when})`);
-  }
-  return out;
+  return detectConflicts(list, v);
 }
 
 async function checkClassInput(v: T.ClassInput) {

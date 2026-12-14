@@ -80,7 +80,9 @@ npm run dev:full         # API :4000 va frontend :5173 (http rejimida) birga
 | `npm run dev:full` | Backend + frontend (`VITE_API_MODE=http`) |
 | `npm run db:setup` | Migratsiyalarni qo'llash + demo ma'lumotlar |
 | `npm run db:seed` | Bazani **tozalab** demo ma'lumotlarni qayta yozish |
-| `npm test` | Backend integratsion testlari (alohida `<DB_NAME>_test` bazada) |
+| `npm test` | Barcha testlar: web (eksport) + backend birlik va integratsion testlari (alohida `<DB_NAME>_test` bazada) |
+| `npm run test:unit -w @sportklub/api` | MySQL'siz birlik testlari: dizayn patternlari va biznes qoidalari |
+| `node scripts/metrics.mjs` | Sifat metrikalari: LOC va siklomatik murakkablik |
 | `npm run build` | Frontend: tip tekshiruvi + production build |
 | `npm run typecheck` | Barcha paketlar |
 

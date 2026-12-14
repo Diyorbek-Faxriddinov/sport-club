@@ -1,5 +1,5 @@
 import type * as T from '@sportklub/shared';
-import { diffDays } from '@sportklub/shared';
+import { diffDays, membershipStatus } from '@sportklub/shared';
 import { sql, type SQL } from 'drizzle-orm';
 import { db, rows, type Executor } from '../db/client';
 import { iso, isoReq, num, todayISO } from '../lib/format';
@@ -45,9 +45,6 @@ const currentMembershipSql = (today: string) => sql`COALESCE(
   (SELECT ms.id FROM memberships ms WHERE ms.client_id = cl.id AND ms.start_date > ${today} ORDER BY ms.start_date ASC LIMIT 1),
   (SELECT ms.id FROM memberships ms WHERE ms.client_id = cl.id ORDER BY ms.end_date DESC LIMIT 1))`;
 
-export function membershipStatus(start: string, end: string, today: string): T.MembershipStatus {
-  return today < start ? 'upcoming' : today > end ? 'expired' : 'active';
-}
 
 /* ───────────── Abonementlar ───────────── */
 
