@@ -129,7 +129,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader
               title="Parolni o'zgartirish"
-              subtitle="Kamida 6 belgidan iborat yangi parol"
+              subtitle="8–72 belgi, kamida bitta harf va bitta raqam"
               icon={
                 <div className="grid size-10 place-items-center rounded-xl bg-brand-500/12 text-brand-500">
                   <KeyRound className="size-5" />

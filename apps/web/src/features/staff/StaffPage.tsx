@@ -190,7 +190,7 @@ function UserFormModal({ open, onClose, user }: { open: boolean; onClose: () => 
           type="password"
           icon={KeyRound}
           autoComplete="new-password"
-          placeholder={user ? "O'zgartirmaslik uchun bo'sh qoldiring" : 'Kamida 6 belgi'}
+          placeholder={user ? "O'zgartirmaslik uchun bo'sh qoldiring" : '8–72 belgi, harf va raqam'}
           className="sm:col-span-2"
           {...form.field('password')}
           error={form.errors.password}

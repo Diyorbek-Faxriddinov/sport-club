@@ -250,8 +250,8 @@ describe('Administrator', () => {
     const admin = await client.auth.me();
     assert.ok((await client.users.list()).length >= 7);
     await rejects(client.users.update(admin.id, { fullName: admin.fullName, role: 'coach', phone: null, clientId: null, isActive: true, password: null }), 422);
-    await rejects(client.users.create({ username: 'yangi_mijoz', fullName: 'Abc Def', role: 'client', phone: null, clientId: null, password: '123456' }), 422);
-    await rejects(client.users.create({ username: 'mijoz2', fullName: 'Abc Def', role: 'client', phone: null, clientId: 1, password: '123456' }), 409);
+    await rejects(client.users.create({ username: 'yangi_mijoz', fullName: 'Abc Def', role: 'client', phone: null, clientId: null, password: 'mijoz1234' }), 422);
+    await rejects(client.users.create({ username: 'mijoz2', fullName: 'Abc Def', role: 'client', phone: null, clientId: 1, password: 'mijoz1234' }), 409);
     const u = await client.users.create({ username: 'kassir', fullName: 'Yangi Kassir', role: 'accountant', phone: '991112233', clientId: null, password: 'kassir123' });
     assert.equal(u.phone, '+998 99 111 22 33');
     await rejects(client.users.create({ username: 'kassir', fullName: 'Takror', role: 'accountant', phone: null, clientId: null, password: 'kassir123' }), 409);
@@ -362,3 +362,52 @@ describe('3-topshiriq: Facade + Observer (integratsiya)', () => {
     assert.ok(log.items.some((a) => a.entity === 'payment'));
   });
 });
+
+/**
+ * 4-topshiriq, 4-band: QORA QUTI testlari — «Parol» maydoni (Xodimlar → Akkaunt yaratish).
+ * Talab (XT-08): 8–72 bayt (bcrypt 72 baytdan keyingisini e'tiborsiz qoldiradi), kamida bitta harf va bitta raqam.
+ * Ekvivalent sinflar: V1 — to'g'ri; I1 — qisqa; I2 — uzun (bayt); I3 — raqamsiz; I4 — harfsiz; I5 — bo'sh.
+ */
+describe('4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegaralar)', () => {
+  let n = 0;
+  const create = (password: string) =>
+    client.users.create({ username: `pw_test_${Date.now()}_${n++}`, fullName: 'Parol Testov', role: 'accountant', phone: null, clientId: null, password });
+  const accepted = async (password: string) => {
+    const u = await create(password);
+    token = null;
+    await client.auth.login({ username: u.username, password }); // yaratilgan parol bilan kirish ishlaydi
+    await as('admin', 'admin123');
+  };
+
+  before(async () => {
+    await as('admin', 'admin123');
+  });
+
+  it('P-01: 7 belgi (min − 1) → rad etiladi', async () => void (await rejects(create('abcdef1'), 422)));
+  it('P-02: 8 belgi (min) → qabul qilinadi', async () => accepted('abcdefg1'));
+  it('P-03: 9 belgi (min + 1) → qabul qilinadi', async () => accepted('abcdefgh1'));
+  it('P-04: 40 belgi (to‘g‘ri sinf) → qabul qilinadi', async () => accepted('Sport' + 'klub'.repeat(8) + '2026dek'));
+  it('P-05: 72 bayt (max) → qabul qilinadi', async () => accepted('a'.repeat(71) + '1'));
+  it('P-06: 73 bayt (max + 1) → rad etiladi', async () => void (await rejects(create('a'.repeat(72) + '1'), 422)));
+  it('P-07: raqamsiz (I3) → rad etiladi', async () => void (await rejects(create('abcdefgh'), 422)));
+  it('P-08: harfsiz (I4) → rad etiladi', async () => void (await rejects(create('12345678'), 422)));
+  it('P-09: bo‘sh (I5) → rad etiladi', async () => void (await rejects(create(''), 422)));
+  it('P-10: 37 kirill belgi = 72 bayt (max) → qabul qilinadi', async () => accepted('ж'.repeat(35) + '12'));
+  it('P-11: 37 kirill belgi = 73 bayt (max + 1, belgilar soni < 72) → rad etiladi', async () => void (await rejects(create('ж'.repeat(36) + '1'), 422)));
+  it('P-12: 80 belgili parol — bcrypt qirqishi (oxiri boshqa parol bilan kirib bo‘lmasligi kerak)', async () => {
+    const long = 'Sport1' + 'x'.repeat(74);
+    let u: Awaited<ReturnType<typeof create>> | null = null;
+    try {
+      u = await create(long);
+    } catch (e) {
+      assert.equal((e as ApiErr).status, 422); // kutilgan xatti-harakat: 72 baytdan uzun parol rad etiladi
+      return;
+    }
+    token = null;
+    const other = long.slice(0, 72) + 'BOSHQA_OXIR';
+    const ok = await client.auth.login({ username: u.username, password: other }).then(() => true, () => false);
+    await as('admin', 'admin123');
+    assert.fail(`80 belgili parol qabul qilindi${ok ? ' va oxiri boshqa parol bilan ham kirildi (bcrypt 72 baytdan keyingisini e’tiborsiz qoldirdi)' : ''}`);
+  });
+});
+
