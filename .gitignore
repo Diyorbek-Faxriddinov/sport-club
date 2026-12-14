@@ -4,3 +4,9 @@ dist
 .env.local
 *.log
 .DS_Store
+
+# O'qituvchining topshiriq fayllari (brief) — repoga kirmaydi
+docs/*/topshiriq*.docx
+# Test qamrovi va vaqtinchalik hisobot fayllari
+coverage
+*.tsbuildinfo
