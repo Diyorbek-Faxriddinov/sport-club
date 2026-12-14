@@ -4,6 +4,8 @@ Sport klubi uchun boshqaruv tizimi: mijozlar, abonementlar, mashg'ulotlar jadval
 
 > **Holat:** frontend va backend tayyor. Frontend ikki rejimda ishlaydi: brauzer ichidagi **demo API** (mock, hech narsa o'rnatish shart emas) yoki haqiqiy **backend** (Express + MySQL).
 
+Versiyalar tarixi — [CHANGELOG.md](CHANGELOG.md).
+
 ## Tuzilma
 
 ```
@@ -119,7 +121,7 @@ Mock server va backend bir xil ishlaydi: ruxsatlarni tekshiradi, zod bilan valid
 ## Backend
 
 - **Stek:** Express 5, MySQL 8, Drizzle ORM, JWT (`jsonwebtoken`), `bcryptjs`, `helmet`.
-- **Xavfsizlik:** parollar bcrypt bilan saqlanadi. Har so'rovda token tekshiriladi va foydalanuvchi bazadan qayta o'qiladi, shuning uchun o'chirilgan akkaunt darhol kirolmay qoladi. Login bloklash bazada saqlanadi (server qayta ishga tushsa ham amal qiladi). Mavjud bo'lmagan login uchun ham bcrypt ishlaydi, shuning uchun javob vaqtidan login borligini bilib bo'lmaydi. Barcha SQL so'rovlar parametrli.
+- **Xavfsizlik:** parollar bcrypt bilan saqlanadi. Har so'rovda token tekshiriladi va foydalanuvchi bazadan qayta o'qiladi, shuning uchun o'chirilgan akkaunt darhol kirolmay qoladi. Login bloklash bazada saqlanadi (server qayta ishga tushsa ham amal qiladi). Mavjud bo'lmagan login uchun ham bcrypt ishlaydi, shuning uchun javob vaqtidan login borligini bilib bo'lmaydi. Barcha SQL so'rovlar parametrli. Zaiflik haqida xabar berish tartibi — [SECURITY.md](SECURITY.md).
 - **Yaxlitlik:** tashqi kalitlar (FK), CHECK cheklovlari (tugash ≥ boshlanish, summa > 0), noyob indekslar (telefon, login, davomat), abonement va davomat tranzaksiyada yoziladi.
 - **Vaqt:** vaqt belgilari UTC'da, sanalar klubning mahalliy kalendar sanasi sifatida saqlanadi.
 - **Testlar:** `apps/api/test/api.test.ts` frontendning o'z HTTP klienti orqali haqiqiy serverga murojaat qiladi. Shuning uchun u kontrakt testi vazifasini ham bajaradi.
