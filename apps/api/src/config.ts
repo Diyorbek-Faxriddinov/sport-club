@@ -18,6 +18,7 @@ const env = z
     DB_NAME: z.string().regex(/^\w+$/, 'DB_NAME faqat harf, raqam va _').default('sportklub_app'),
     JWT_SECRET: z.string().optional(),
     JWT_EXPIRES_IN: z.string().default('8h'),
+    LOGIN_IP_MAX_FAILURES: z.coerce.number().int().positive().default(30),
     CORS_ORIGIN: z.string().optional(),
   })
   .parse(process.env);
@@ -36,5 +37,7 @@ export const config = {
   corsOrigin: env.CORS_ORIGIN,
   /** Login bloklash qoidasi (FR: 5 xato urinish → 15 daqiqa) */
   lockout: { attempts: 5, minutes: 15 },
+  /** Bitta IP'dan 15 daqiqada shuncha muvaffaqiyatsiz kirish — keyin IP vaqtincha bloklanadi (password spraying) */
+  ipLockout: { maxFailures: env.LOGIN_IP_MAX_FAILURES, minutes: 15 },
   bcryptRounds: 10,
 };

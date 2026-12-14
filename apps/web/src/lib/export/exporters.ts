@@ -26,6 +26,18 @@ export interface Exporter {
 
 const text = (v: Cell) => (v === null || v === undefined ? '' : String(v));
 
+/**
+ * CSV (formula) in'eksiyasidan himoya — OWASP A03 (4-topshiriq, 2-band).
+ * Excel «=», «+», «-», «@», TAB yoki CR bilan boshlangan katakni formula sifatida bajaradi:
+ * mijoz ismiga «=HYPERLINK(...)» yozilsa, eksport faylini ochgan buxgalter havolaga ma'lumot yuborib qo'yishi mumkin.
+ * Bunday matn oldiga «'» qo'yiladi — Excel uni oddiy matn deb ko'rsatadi. Sonlar (masalan, −350000) o'zgarmaydi.
+ */
+const FORMULA_START = /^[=+\-@\t\r]/;
+export function neutralizeFormula(v: Cell): string {
+  const s = text(v);
+  return typeof v === 'string' && FORMULA_START.test(s) ? `'${s}` : s;
+}
+
 /** Excel to'g'ri ochishi uchun UTF-8 BOM va ";" ajratkich */
 export class CsvExporter implements Exporter {
   readonly format = 'csv';
@@ -35,7 +47,7 @@ export class CsvExporter implements Exporter {
 
   render({ header, rows }: TableData): string {
     const esc = (v: Cell) => {
-      const s = text(v);
+      const s = neutralizeFormula(v);
       return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     return '﻿' + [header, ...rows].map((r) => r.map(esc).join(';')).join('\r\n');

@@ -8,6 +8,7 @@ import { loginAttempts, users } from '../db/schema';
 import { audit } from '../lib/audit';
 import { authenticate, me, signToken, toUserDto } from '../lib/auth';
 import { fieldError, HttpError, validate } from '../lib/http';
+import { FailureLimiter } from '../lib/rate-limit';
 
 export const authRouter = Router();
 
@@ -15,7 +16,12 @@ export const authRouter = Router();
 let dummyHash: string | null = null;
 const getDummyHash = () => (dummyHash ??= bcrypt.hashSync('timing-guard', config.bcryptRounds));
 
+const ipFailures = new FailureLimiter(config.ipLockout.maxFailures, config.ipLockout.minutes * 60_000);
+
 authRouter.post('/login', async (req, res) => {
+  const ip = req.ip ?? 'unknown';
+  const wait = ipFailures.retryAfter(ip);
+  if (wait > 0) throw new HttpError(429, `Bu tarmoqdan juda ko'p muvaffaqiyatsiz urinish. ${Math.ceil(wait / 60_000)} daqiqadan keyin qayta urinib ko'ring.`);
   const { username, password } = validate(loginSchema, req.body);
   const key = username.toLowerCase();
   const now = Date.now();
@@ -34,6 +40,7 @@ authRouter.post('/login', async (req, res) => {
     const count = (att && att.lockedUntil.getTime() > now ? att.count : 0) + 1;
     const lockedUntil = new Date(now + minutes * 60_000);
     await db.insert(loginAttempts).values({ username: key, count, lockedUntil }).onDuplicateKeyUpdate({ set: { count, lockedUntil } });
+    ipFailures.fail(ip);
     const left = attempts - count;
     throw new HttpError(401, left > 0 ? `Login yoki parol noto'g'ri. Yana ${left} ta urinish qoldi.` : `Hisob ${minutes} daqiqaga bloklandi.`);
   }

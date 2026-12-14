@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { todayISO } from './dates';
+import { passwordIssue } from './password';
 import { ROLES } from './roles';
 
 /**
@@ -56,7 +57,11 @@ const username = z
   .trim()
   .toLowerCase()
   .regex(/^[a-z0-9_.]{3,30}$/, '3–30 belgi: lotin harflari, raqam, _ yoki .');
-const password = z.string().min(6, 'Parol kamida 6 belgidan iborat bo\'lsin').max(100);
+// 4-topshiriq: avval «6–100 belgi» edi — qisqa, raqamsiz va bcrypt qirqadigan parollar qabul qilinardi (P-01…P-12)
+const password = z.string().superRefine((p, ctx) => {
+  const issue = passwordIssue(p);
+  if (issue) ctx.addIssue({ code: 'custom', message: issue });
+});
 const fullName = required('Ism familiyani kiriting').min(3, 'Kamida 3 belgi').max(100, "Ko'pi bilan 100 belgi");
 
 /* ───────────── Auth ───────────── */
