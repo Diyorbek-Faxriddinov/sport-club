@@ -411,3 +411,25 @@ describe('4-topshiriq: qora quti — parol maydoni (ekvivalent sinflar va chegar
   });
 });
 
+/** 4-topshiriq, 2-band: in'eksiya hujumlariga qarshi qora quti testlari (OWASP A03) */
+describe('4-topshiriq: in’eksiya hujumlari', () => {
+  it('S-01: login maydonida SQL-in’eksiya → 401', async () => {
+    token = null;
+    await rejects(client.auth.login({ username: "admin' OR '1'='1", password: "' OR '1'='1" }), 401);
+  });
+  it('S-02: mijoz qidiruvida SQL-in’eksiya bajarilmaydi', async () => {
+    await as('admin', 'admin123');
+    assert.equal((await client.clients.list({ search: "' OR 'a'='a" })).total, 0);
+    assert.equal((await client.clients.list({ search: "x%' UNION SELECT password_hash FROM users -- " })).total, 0);
+    // Raqamli yuk telefon qidiruviga tushadi: natija «11» qidiruvi bilan aynan bir xil bo'lishi kerak, barcha mijozlar emas.
+    // (Testning birinchi versiyasi bu yerda 0 kutgan edi — soxta-ijobiy natija; hisobot, 4.3-band.)
+    const injected = await client.clients.list({ search: "' OR '1'='1", pageSize: 100 });
+    const digits = await client.clients.list({ search: '11', pageSize: 100 });
+    assert.deepEqual(injected.items.map((c) => c.id).sort(), digits.items.map((c) => c.id).sort());
+    assert.ok(injected.total < (await client.clients.list({ pageSize: 1 })).total);
+  });
+  it('S-03: LIKE maxsus belgilari (% va _) oddiy matn sifatida', async () => {
+    assert.equal((await client.clients.list({ search: '%' })).total, 0);
+    assert.equal((await client.clients.list({ search: '_' })).total, 0);
+  });
+});
