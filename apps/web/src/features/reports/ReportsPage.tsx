@@ -1,11 +1,12 @@
 import { CLIENT_STATUS_LABELS, PAYMENT_METHOD_LABELS, WEEKDAYS, WEEKDAYS_SHORT } from '@sportklub/shared';
-import { Activity, Download, Medal, Printer, Receipt, Trophy, UserPlus, Wallet } from 'lucide-react';
+import { Activity, Medal, Printer, Receipt, Trophy, UserPlus, Wallet } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useReports } from '@/api/hooks';
 import { ChartTooltip, useChartTheme } from '@/components/shared/ChartTooltip';
+import { ExportMenu } from '@/components/shared/ExportMenu';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { RangeFilter, rangeFromKey, type RangeValue } from '@/components/shared/RangeFilter';
 import { StatCard } from '@/components/shared/StatCard';
@@ -17,7 +18,8 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { ProgressBar } from '@/components/ui/Progress';
 import { STATUS_COLORS } from '@/lib/colors';
 import { cn } from '@/lib/cn';
-import { downloadCSV } from '@/lib/csv';
+import { exportTable } from '@/lib/export/download';
+import type { ExportFormat } from '@/lib/export/exporters';
 import { formatCompactMoney, formatDate, formatMoney, formatMonthLong, formatMonthShort, formatNumber, formatPercent } from '@/lib/format';
 import { useCan } from '@/store/auth';
 
@@ -30,12 +32,16 @@ export default function ReportsPage() {
   const ct = useChartTheme();
   const axis = { tick: { fill: ct.axis, fontSize: 12 }, axisLine: false, tickLine: false } as const;
 
-  const exportCSV = () => {
+  const exportMonthly = (format: ExportFormat) => {
     if (!data) return;
-    downloadCSV(
+    exportTable(
+      format,
+      {
+        title: `Oylik hisobot: ${data.range.from} — ${data.range.to}`,
+        header: ['Oy', "To'langan", 'Kutilmoqda', 'Yangi mijozlar'],
+        rows: data.revenue.byMonth.map((m, i) => [formatMonthLong(m.month), m.paid, m.pending, data.clients.byMonth[i]?.count ?? 0]),
+      },
       `hisobot_${data.range.from}_${data.range.to}`,
-      ['Oy', "To'langan", 'Kutilmoqda', 'Yangi mijozlar'],
-      data.revenue.byMonth.map((m, i) => [formatMonthLong(m.month), m.paid, m.pending, data.clients.byMonth[i]?.count ?? 0]),
     );
   };
 
@@ -49,9 +55,7 @@ export default function ReportsPage() {
             <Button variant="outline" icon={Printer} onClick={() => window.print()} className="no-print">
               Chop etish
             </Button>
-            <Button variant="outline" icon={Download} onClick={exportCSV} disabled={!data} className="no-print">
-              CSV
-            </Button>
+            <ExportMenu onExport={exportMonthly} disabled={!data} />
           </>
         }
       />

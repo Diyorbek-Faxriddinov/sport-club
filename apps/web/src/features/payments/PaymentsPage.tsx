@@ -1,10 +1,11 @@
 import type { Payment, PaymentMethod, PaymentStatus } from '@sportklub/shared';
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '@sportklub/shared';
-import { CircleCheck, Clock, Download, Hash, Plus, Receipt, Trash2, Wallet } from 'lucide-react';
+import { CircleCheck, Clock, Hash, Plus, Receipt, Trash2, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '@/api';
 import { useMarkPaid, usePayments, useRemovePayment } from '@/api/hooks';
+import { ExportMenu } from '@/components/shared/ExportMenu';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { RangeFilter, rangeFromKey, type RangeValue } from '@/components/shared/RangeFilter';
 import { StatCard } from '@/components/shared/StatCard';
@@ -17,7 +18,8 @@ import { DataTable, Pagination, type Column } from '@/components/ui/DataTable';
 import { EmptyState } from '@/components/ui/Feedback';
 import { Select } from '@/components/ui/Input';
 import { Segmented } from '@/components/ui/Segmented';
-import { downloadCSV } from '@/lib/csv';
+import { exportTable } from '@/lib/export/download';
+import type { ExportFormat } from '@/lib/export/exporters';
 import { formatCompactMoney, formatDate, formatMoney, formatNumber } from '@/lib/format';
 import { useCan } from '@/store/auth';
 import { confirm } from '@/store/confirm';
@@ -46,14 +48,18 @@ export default function PaymentsPage() {
     setPage(1);
   };
 
-  const exportCSV = async () => {
+  const exportPayments = async (format: ExportFormat) => {
     setExporting(true);
     try {
       const all = await api.payments.list({ ...query, page: 1, pageSize: 100_000 });
-      downloadCSV(
+      exportTable(
+        format,
+        {
+          title: `To'lovlar: ${range.from ?? 'boshidan'} — ${range.to ?? 'hozirgacha'}`,
+          header: ['Sana', 'Mijoz', 'Abonement', 'Usul', 'Summa', 'Holat', 'Qabul qildi', 'Izoh'],
+          rows: all.items.map((p) => [p.paidOn, p.clientName, p.planName, PAYMENT_METHOD_LABELS[p.method], p.amount, PAYMENT_STATUS_LABELS[p.status], p.createdByName, p.note]),
+        },
         `tolovlar_${range.from ?? 'boshidan'}_${range.to ?? 'hozirgacha'}`,
-        ['Sana', 'Mijoz', 'Abonement', 'Usul', 'Summa', 'Holat', 'Qabul qildi', 'Izoh'],
-        all.items.map((p) => [p.paidOn, p.clientName, p.planName, PAYMENT_METHOD_LABELS[p.method], p.amount, PAYMENT_STATUS_LABELS[p.status], p.createdByName, p.note]),
       );
     } finally {
       setExporting(false);
@@ -122,9 +128,7 @@ export default function PaymentsPage() {
         description="Kassa tushumlari, qarzdorlik va to'lov usullari."
         actions={
           <>
-            <Button variant="outline" icon={Download} onClick={exportCSV} loading={exporting}>
-              CSV
-            </Button>
+            <ExportMenu onExport={exportPayments} loading={exporting} />
             {canManage && (
               <Button icon={Plus} onClick={() => setOpen(true)}>
                 To'lov qabul qilish

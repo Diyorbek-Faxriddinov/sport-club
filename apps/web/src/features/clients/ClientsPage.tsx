@@ -1,10 +1,11 @@
 import type { Client, ClientStatus } from '@sportklub/shared';
 import { CLIENT_STATUS_LABELS, GENDER_LABELS } from '@sportklub/shared';
-import { Download, Plus, Users } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { api } from '@/api';
 import { useClients, useGroups } from '@/api/hooks';
+import { ExportMenu } from '@/components/shared/ExportMenu';
 import { MembershipMeter } from '@/components/shared/MembershipMeter';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ClientStatusBadge } from '@/components/shared/StatusBadges';
@@ -17,7 +18,8 @@ import { DataTable, Pagination, type Column } from '@/components/ui/DataTable';
 import { EmptyState, ErrorState } from '@/components/ui/Feedback';
 import { Select } from '@/components/ui/Input';
 import { Segmented } from '@/components/ui/Segmented';
-import { downloadCSV } from '@/lib/csv';
+import { exportTable } from '@/lib/export/download';
+import type { ExportFormat } from '@/lib/export/exporters';
 import { formatDate, formatMoney } from '@/lib/format';
 import { useCan } from '@/store/auth';
 import { ClientFormModal } from './ClientFormModal';
@@ -52,14 +54,12 @@ export default function ClientsPage() {
   const clients = useClients(query);
   const groups = useGroups();
 
-  const exportCSV = async () => {
+  const exportClients = async (format: ExportFormat) => {
     setExporting(true);
     try {
       const all = await api.clients.list({ ...query, page: 1, pageSize: 10_000 });
-      downloadCSV(
-        'mijozlar',
-        ['Ism familiya', 'Telefon', 'Jinsi', 'Guruh', 'Holat', 'Abonement', 'Tugash sanasi', 'Qarz', "Ro'yxatdan o'tgan"],
-        all.items.map((c) => [
+      const header = ['Ism familiya', 'Telefon', 'Jinsi', 'Guruh', 'Holat', 'Abonement', 'Tugash sanasi', 'Qarz', "Ro'yxatdan o'tgan"];
+      const rows = all.items.map((c) => [
           c.fullName,
           c.phone,
           c.gender ? GENDER_LABELS[c.gender] : '',
@@ -69,8 +69,8 @@ export default function ClientsPage() {
           c.currentMembership?.endDate,
           c.debt || '',
           c.createdAt.slice(0, 10),
-        ]),
-      );
+        ]);
+      exportTable(format, { title: 'Mijozlar', header, rows }, 'mijozlar');
     } finally {
       setExporting(false);
     }
@@ -109,9 +109,7 @@ export default function ClientsPage() {
         description={clients.data ? `Jami ${clients.data.total} ta mijoz topildi` : 'Klub a\'zolari ro\'yxati'}
         actions={
           <>
-            <Button variant="outline" icon={Download} onClick={exportCSV} loading={exporting}>
-              Eksport
-            </Button>
+            <ExportMenu onExport={exportClients} loading={exporting} />
             {canManage && (
               <Button icon={Plus} onClick={() => setCreateOpen(true)}>
                 Yangi mijoz
