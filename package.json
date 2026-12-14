@@ -14,7 +14,7 @@
     "dev:full": "node scripts/dev.mjs",
     "db:setup": "npm run db:setup -w @sportklub/api",
     "db:seed": "npm run db:seed -w @sportklub/api",
-    "test": "npm test -w @sportklub/api",
+    "test": "npm test -w @sportklub/web && npm test -w @sportklub/api",
     "build": "npm run build -w @sportklub/web",
     "preview": "npm run preview -w @sportklub/web",
     "typecheck": "npm run typecheck --workspaces --if-present"
