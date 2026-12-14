@@ -401,6 +401,7 @@ export function createMockApi(opts: ApiOptions): Api {
         if (v.currentPassword !== me.password) throw new ApiError(422, "Joriy parol noto'g'ri", { issues: [{ path: ['currentPassword'], message: "Joriy parol noto'g'ri" }] });
         me.password = v.newPassword;
         audit(db, me, 'update', 'user', me.id, "Parolini o'zgartirdi");
+        return { token: `mock.${me.id}.${Math.random().toString(36).slice(2)}` };
       }),
     },
 

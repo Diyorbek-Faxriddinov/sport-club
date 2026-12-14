@@ -6,7 +6,7 @@ import { config } from '../config';
 import { db } from '../db/client';
 import { loginAttempts, users } from '../db/schema';
 import { audit } from '../lib/audit';
-import { authenticate, me, signToken, toUserDto } from '../lib/auth';
+import { authenticate, bumpTokenVersion, me, signToken, toUserDto } from '../lib/auth';
 import { fieldError, HttpError, validate } from '../lib/http';
 import { FailureLimiter } from '../lib/rate-limit';
 
@@ -65,8 +65,10 @@ authRouter.post('/password', authenticate, async (req, res) => {
   if (!row || !(await bcrypt.compare(v.currentPassword, row.hash))) throw fieldError(422, "Joriy parol noto'g'ri", 'currentPassword');
   await db
     .update(users)
-    .set({ passwordHash: await bcrypt.hash(v.newPassword, config.bcryptRounds) })
+    .set({ passwordHash: await bcrypt.hash(v.newPassword, config.bcryptRounds), ...bumpTokenVersion })
     .where(eq(users.id, user.id));
   await audit(user.id, 'update', 'user', user.id, "Parolini o'zgartirdi");
-  res.status(204).end();
+  // Boshqa qurilmalardagi seanslar bekor bo'ldi; joriy seans uzilmasligi uchun yangi token qaytariladi
+  const [fresh] = await db.select().from(users).where(eq(users.id, user.id));
+  res.json({ token: signToken(fresh!) });
 });

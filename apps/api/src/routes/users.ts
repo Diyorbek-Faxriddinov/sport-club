@@ -7,7 +7,7 @@ import { config } from '../config';
 import { db } from '../db/client';
 import { classes, clients, users } from '../db/schema';
 import { audit } from '../lib/audit';
-import { allow, me, toUserDto } from '../lib/auth';
+import { allow, bumpTokenVersion, me, toUserDto } from '../lib/auth';
 import { todayISO } from '../lib/format';
 import { fieldError, HttpError, idParam, notFound, validate } from '../lib/http';
 
@@ -83,7 +83,7 @@ usersRouter.put('/:id', allow('staff.manage'), async (req, res) => {
       phone: v.phone,
       clientId,
       isActive: v.isActive,
-      ...(v.password ? { passwordHash: await bcrypt.hash(v.password, config.bcryptRounds) } : {}),
+      ...(v.password ? { passwordHash: await bcrypt.hash(v.password, config.bcryptRounds), ...bumpTokenVersion } : {}),
     })
     .where(eq(users.id, id));
   await audit(actor.id, 'update', 'user', id, `${v.fullName}${v.password ? ' — parol yangilandi' : ''}`);

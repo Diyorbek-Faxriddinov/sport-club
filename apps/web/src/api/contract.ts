@@ -8,7 +8,8 @@ export interface Api {
   auth: {
     login(input: T.LoginInput): Promise<T.AuthSession>;
     me(): Promise<T.User>;
-    changePassword(input: T.ChangePasswordInput): Promise<void>;
+    /** Boshqa seanslar bekor bo'ladi; joriy seans uchun yangi token qaytadi (Issue #1) */
+    changePassword(input: T.ChangePasswordInput): Promise<{ token: string }>;
   };
   dashboard: {
     summary(): Promise<T.DashboardSummary>;

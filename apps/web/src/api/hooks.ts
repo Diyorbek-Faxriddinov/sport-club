@@ -1,6 +1,7 @@
 import type * as T from '@sportklub/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { useAuth } from '@/store/auth';
 import { api } from './index';
 
 /* ───────────── Kalitlar ───────────── */
@@ -49,7 +50,13 @@ function useApiMutation<V, R>(fn: (vars: V) => Promise<R>, invalidate: QueryKey[
 
 export const useMe = (enabled: boolean) => useQuery({ queryKey: qk.me, queryFn: api.auth.me, enabled, staleTime: 60_000 });
 
-export const useChangePassword = () => useApiMutation(api.auth.changePassword, [], { success: "Parol o'zgartirildi", silent: true });
+/** Parol almashgach server eski tokenlarni bekor qiladi — joriy seans yangi token bilan davom etadi (Issue #1) */
+const changePassword = async (input: T.ChangePasswordInput) => {
+  const { token } = await api.auth.changePassword(input);
+  useAuth.getState().setToken(token);
+};
+export const useChangePassword = () =>
+  useApiMutation(changePassword, [], { success: "Parol o'zgartirildi. Boshqa qurilmalardagi seanslar yopildi.", silent: true });
 
 /* ───────────── Dashboard ───────────── */
 
