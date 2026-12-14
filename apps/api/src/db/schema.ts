@@ -24,6 +24,8 @@ export const users = mysqlTable('users', {
     .unique()
     .references((): AnyMySqlColumn => clients.id, { onDelete: 'restrict' }),
   isActive: boolean('is_active').notNull().default(true),
+  /** Parol almashganda 1 ga oshadi — eski JWT tokenlar (boshqa `tv` bilan) bekor bo'ladi (Issue #1) */
+  tokenVersion: int('token_version').notNull().default(0),
   createdAt: createdAt(),
   lastLoginAt: datetime('last_login_at', { mode: 'date', fsp: 3 }),
 });

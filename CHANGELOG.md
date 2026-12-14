@@ -13,6 +13,18 @@ Har bir versiya Git'da annotatsiyali teg bilan belgilanadi (`git tag -a vX.Y.Z`)
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-14
+
+### Security
+- Parol o'zgartirilganda yoki administrator xodim parolini tiklaganda o'sha foydalanuvchining
+  avval berilgan barcha JWT tokenlari bekor qilinadi ([#1](https://github.com/Diyorbek-Faxriddinov/sport-club/issues/1),
+  STRIDE: Spoofing, OWASP A07). Joriy seans uzilmaydi — `POST /api/auth/password` endi yangi token qaytaradi.
+
+### Changed
+- `POST /api/auth/password`: `204 No Content` o'rniga `200 { token }`.
+- Bazaga `users.token_version` ustuni qo'shildi (migratsiya `0001_token_version`).
+  Yangilashda: `npm run db:migrate -w @sportklub/api`. Yangilanishdan oldin berilgan tokenlar bir marta qayta kirishni talab qiladi.
+
 ## [1.1.0] — 2026-12-14
 
 4-topshiriq: xavfsizlik, testlash va konfiguratsiyani boshqarish.
@@ -64,7 +76,8 @@ Birinchi reliz: 1–3-topshiriqlar.
 ### Added
 - Dastlabki prototip (loyiha g'oyasi va arxitektura qoralamasi).
 
-[Unreleased]: https://github.com/Diyorbek-Faxriddinov/sport-club/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Diyorbek-Faxriddinov/sport-club/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/Diyorbek-Faxriddinov/sport-club/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Diyorbek-Faxriddinov/sport-club/compare/v1.0...v1.1.0
 [1.0.0]: https://github.com/Diyorbek-Faxriddinov/sport-club/releases/tag/v1.0
 [0.1.0]: https://github.com/Diyorbek-Faxriddinov/sport-club/commit/79bca33

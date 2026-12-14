@@ -8,6 +8,7 @@ interface AuthState {
   user: User | null;
   setSession: (session: AuthSession) => void;
   setUser: (user: User) => void;
+  setToken: (token: string) => void;
   logout: () => void;
 }
 
@@ -18,6 +19,7 @@ export const useAuth = create<AuthState>()(
       user: null,
       setSession: ({ token, user }) => set({ token, user }),
       setUser: (user) => set({ user }),
+      setToken: (token) => set({ token }),
       logout: () => set({ token: null, user: null }),
     }),
     { name: 'sportklub.auth' },
