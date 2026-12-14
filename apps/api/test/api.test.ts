@@ -433,3 +433,47 @@ describe('4-topshiriq: in’eksiya hujumlari', () => {
     assert.equal((await client.clients.list({ search: '_' })).total, 0);
   });
 });
+
+/** Issue #1 (o'zgartirish so'rovi): parol almashganda eski JWT tokenlar bekor qilinishi kerak (STRIDE: Spoofing) */
+describe('Issue #1: parol o‘zgarganda eski sessiyalar bekor qilinadi', () => {
+  it('o‘z parolini o‘zgartirgach eski token → 401, javobdagi yangi token ishlaydi', async () => {
+    await as('egasi', 'egasi123');
+    const old = token;
+    const r = await client.auth.changePassword({ currentPassword: 'egasi123', newPassword: 'yangi1234', confirmPassword: 'yangi1234' });
+    const fresh = (r as { token?: string } | undefined)?.token ?? null;
+    token = old;
+    const stillValid = await client.auth.me().then(() => true, () => false);
+    // parolni asl holiga qaytaramiz (keyingi testlar uchun) — yangi token bo'lmasa qayta kirib
+    token = fresh ?? (await client.auth.login({ username: 'egasi', password: 'yangi1234' })).token;
+    assert.equal((await client.auth.me()).username, 'egasi');
+    const back = await client.auth.changePassword({ currentPassword: 'yangi1234', newPassword: 'egasi123', confirmPassword: 'egasi123' });
+    token = (back as { token?: string } | undefined)?.token ?? token;
+    assert.equal(stillValid, false, 'parol o‘zgargach eski token hali ham ishlayapti');
+    assert.ok(fresh, 'javobda yangi token qaytishi kerak (joriy seans uzilmasligi uchun)');
+  });
+
+  it('administrator xodim parolini tiklasa, xodimning eski tokeni → 401', async () => {
+    await as('admin', 'admin123');
+    const u = await client.users.create({ username: `tv_test_${Date.now()}`, fullName: 'Seans Testov', role: 'accountant', phone: null, clientId: null, password: 'kassir1234' });
+    await as(u.username, 'kassir1234');
+    const staffToken = token;
+    await as('admin', 'admin123');
+    await client.users.update(u.id, { fullName: u.fullName, role: 'accountant', phone: null, clientId: null, isActive: true, password: 'yangi5678' });
+    token = staffToken;
+    const stillValid = await client.auth.me().then(() => true, () => false);
+    await as('admin', 'admin123');
+    assert.equal(stillValid, false, 'parol tiklangach xodimning eski tokeni hali ham ishlayapti');
+  });
+
+  it('parolsiz tahrirlash (ism o‘zgarishi) seansni uzmaydi', async () => {
+    await as('admin', 'admin123');
+    const u = await client.users.create({ username: `tv_keep_${Date.now()}`, fullName: 'Seans Saqlov', role: 'accountant', phone: null, clientId: null, password: 'kassir1234' });
+    await as(u.username, 'kassir1234');
+    const staffToken = token;
+    await as('admin', 'admin123');
+    await client.users.update(u.id, { fullName: 'Seans Saqlov 2', role: 'accountant', phone: null, clientId: null, isActive: true, password: null });
+    token = staffToken;
+    assert.equal((await client.auth.me()).fullName, 'Seans Saqlov 2');
+    await as('admin', 'admin123');
+  });
+});
