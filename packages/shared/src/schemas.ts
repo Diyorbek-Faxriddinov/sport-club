@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { todayISO } from './dates';
 import { ROLES } from './roles';
 
 /**
@@ -79,7 +80,11 @@ export const clientInputSchema = z.object({
   fullName,
   phone: phoneSchema,
   gender: z.preprocess(emptyToNull, z.enum(GENDERS).nullable()),
-  birthDate: z.preprocess(emptyToNull, isoDate.nullable()),
+  // 3-topshiriq, TC-09: avval kelajakdagi sana ham qabul qilinardi (nuqson)
+  birthDate: z.preprocess(
+    emptyToNull,
+    isoDate.refine((d) => d >= '1900-01-01' && d <= todayISO(), "Tug'ilgan sana noto'g'ri: kelajakdagi yoki 1900-yildan oldingi sana bo'lmasin").nullable(),
+  ),
   groupId: optionalId,
   note: optionalText(500),
 });

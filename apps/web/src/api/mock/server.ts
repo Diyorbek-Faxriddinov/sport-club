@@ -884,7 +884,7 @@ export function createMockApi(opts: ApiOptions): Api {
         if (!u) throw notFound('Foydalanuvchi');
         const v = validate(userUpdateSchema, input);
         if (u.id === me.id && (v.role !== u.role || !v.isActive)) throw new ApiError(422, "O'z rolingizni o'zgartira yoki hisobingizni o'chira olmaysiz");
-        if (u.role === 'coach' && v.role !== 'coach' && db.classes.some((c) => c.coachId === id && c.date >= todayISO()))
+        if (u.role === 'coach' && (v.role !== 'coach' || !v.isActive) && db.classes.some((c) => c.coachId === id && c.date >= todayISO()))
           throw new ApiError(409, "Murabbiyning rejalashtirilgan mashg'ulotlari bor. Avval ularni boshqa murabbiyga o'tkazing.");
         const clientId = checkClientLink(db, v, id);
         Object.assign(u, { fullName: v.fullName, role: v.role, phone: v.phone, clientId, isActive: v.isActive });
