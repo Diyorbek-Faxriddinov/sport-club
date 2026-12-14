@@ -1,0 +1,68 @@
+@startuml
+skinparam dpi 150
+' Sport Klub — Use case diagrammasi (2-topshiriq, 3-band)
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam usecase {
+  BackgroundColor #F7F9FC
+  BorderColor #3B5B8C
+}
+skinparam actorBorderColor #3B5B8C
+
+actor "Administrator" as Admin
+actor "Murabbiy" as Coach
+actor "Klub egasi" as Owner
+actor "Buxgalter" as Acc
+actor "Mijoz" as Client
+actor "SMS/Telegram\nxizmati" as Notify <<tashqi tizim>>
+
+rectangle "Sport Klub tizimi" {
+  usecase "Tizimga kirish" as UC_Login
+  usecase "Rol va ruxsatni\ntekshirish" as UC_Perm
+  usecase "Mijozni boshqarish" as UC_Client
+  usecase "Abonement biriktirish" as UC_Memb
+  usecase "Ustma-ustlikni\ntekshirish" as UC_Overlap
+  usecase "To‘lovni qabul qilish" as UC_PayNow
+  usecase "Tarif va guruhlarni\nboshqarish" as UC_Catalog
+  usecase "Mashg‘ulot jadvalini\nboshqarish" as UC_Sched
+  usecase "To‘qnashuvni tekshirish" as UC_Conflict
+  usecase "To‘qnashuvga qaramay\nsaqlash" as UC_Force
+  usecase "Davomatni qayd etish" as UC_Att
+  usecase "To‘lovlarni yuritish" as UC_Pay
+  usecase "Hisobotlarni ko‘rish" as UC_Rep
+  usecase "Audit jurnalini ko‘rish" as UC_Audit
+  usecase "Xodim akkauntlarini\nboshqarish" as UC_Staff
+  usecase "Shaxsiy kabinet va\nguruh jadvali" as UC_Portal
+  usecase "Abonement tugashini\neslatish (rejada)" as UC_Remind
+}
+
+Admin --> UC_Login
+UC_Login <-- Coach
+UC_Login <-- Owner
+UC_Login <-- Acc
+UC_Login <-- Client
+
+Admin --> UC_Client
+Admin --> UC_Memb
+Admin --> UC_Catalog
+Admin --> UC_Sched
+Admin --> UC_Staff
+Admin --> UC_Att
+UC_Att <-- Coach
+UC_Pay <-- Acc
+Admin --> UC_Pay
+UC_Rep <-- Owner
+UC_Rep <-- Acc
+UC_Audit <-- Owner
+UC_Portal <-- Client
+
+Admin --> UC_Remind
+UC_Remind --> Notify
+
+UC_Login .> UC_Perm : <<include>>
+UC_Memb .> UC_Overlap : <<include>>
+UC_PayNow .> UC_Memb : <<extend>>\n[to‘lov hozir]
+UC_Sched .> UC_Conflict : <<include>>
+UC_Force .> UC_Sched : <<extend>>\n[to‘qnashuv bor]
+@enduml

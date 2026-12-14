@@ -1,0 +1,94 @@
+@startuml
+skinparam dpi 150
+' Sport Klub — Sinf diagrammasi: UC-01 ishtirokchilari (qatlamlar bo‘yicha)
+' Manba: apps/web/src/api/*, apps/api/src/routes/memberships.ts, lib/*, services/read.ts
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F7F9FC
+  BorderColor #3B5B8C
+}
+skinparam packageStyle rectangle
+hide empty members
+top to bottom direction
+
+package "Frontend (apps/web)" {
+  class MembershipFormModal <<UI>> {
+    - form: MembershipInput
+    + submit(): void
+  }
+  class useCreateMembership <<hook>> {
+    + mutate(input: MembershipInput): Membership
+    - invalidate(keys: QueryKey[]): void
+  }
+  interface "Api.memberships" as IMemberships <<interface>> {
+    + list(q: MembershipQuery): Paginated<Membership>
+    + create(input: MembershipInput): Membership
+    + remove(id: ID): void
+  }
+  class HttpApi {
+    - baseUrl: string
+    - getToken(): string
+    + request(method: string, path: string, body: object): object
+  }
+  class MockApi {
+    - db: MockDB
+  }
+}
+
+package "Shared (packages/shared)" {
+  class membershipInputSchema <<zod schema>> {
+    + safeParse(input: object): Result
+  }
+  class PERMISSIONS <<matrix>> {
+    + can(role: Role, p: Permission): boolean
+  }
+}
+
+package "Backend (apps/api)" {
+  class AuthGuard <<middleware>> {
+    + authenticate(req): void
+    + allow(p: Permission): Handler
+  }
+  class MembershipsRouter <<controller>> {
+    + list(req, res): void
+    + create(req, res): void
+    + remove(req, res): void
+  }
+  class Validator <<lib/http>> {
+    + validate(schema, input): T
+  }
+  class MembershipRepository <<drizzle>> {
+    + findClient(id: int): Client
+    + findPlan(id: int): Plan
+    + findOverlapping(clientId: int, start: Date, end: Date): Membership
+    + insertMembership(m: Membership): int
+    + insertPayment(p: Payment): int
+  }
+  class AuditLog <<lib/audit>> {
+    + audit(userId: int, action, entity, entityId: int, summary: string): void
+  }
+  class ReadService <<services/read>> {
+    + loadMemberships(where: SQL): Membership[]
+  }
+}
+
+MembershipFormModal --> useCreateMembership
+useCreateMembership --> IMemberships
+HttpApi ..|> IMemberships
+MockApi ..|> IMemberships
+HttpApi ..> MembershipsRouter : HTTP / JSON\nPOST /api/memberships
+MembershipsRouter ..> AuthGuard
+AuthGuard ..> PERMISSIONS
+MembershipsRouter ..> Validator
+Validator ..> membershipInputSchema
+MembershipsRouter --> MembershipRepository
+MembershipsRouter --> AuditLog
+MembershipsRouter --> ReadService
+IMemberships -[hidden]down- MembershipsRouter
+note right of MembershipFormModal
+  Frontend formalari ham umumiy
+  zod sxemalar bilan tekshiriladi
+end note
+@enduml

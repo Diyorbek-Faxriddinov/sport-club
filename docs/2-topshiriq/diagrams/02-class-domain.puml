@@ -1,0 +1,132 @@
+@startuml
+skinparam dpi 150
+' Sport Klub — Sinf diagrammasi: domen modeli (2-topshiriq, 5-band)
+' Manba: apps/api/src/db/schema.ts, packages/shared/src/types.ts, services/read.ts
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F7F9FC
+  BorderColor #3B5B8C
+}
+hide empty members
+
+enum Role <<enumeration>> {
+  admin
+  coach
+  owner
+  accountant
+  client
+}
+enum AttendanceStatus <<enumeration>> {
+  present
+  late
+  absent
+}
+enum PaymentStatus <<enumeration>> {
+  paid
+  pending
+}
+
+class User {
+  - id: int
+  - username: string
+  - passwordHash: string
+  - fullName: string
+  - role: Role
+  - isActive: boolean
+  - lastLoginAt: DateTime
+  + can(p: Permission): boolean
+}
+
+class Client {
+  - id: int
+  - fullName: string
+  - phone: string
+  - birthDate: Date
+  - note: string
+  + status(today: Date): ClientStatus
+  + currentMembership(today: Date): Membership
+  + debt(): int
+}
+
+class Group {
+  - id: int
+  - name: string
+  - color: string
+  + clientCount(): int
+}
+
+class Plan {
+  - id: int
+  - name: string
+  - durationDays: int
+  - price: int
+  - visitLimit: int
+  - isActive: boolean
+  + endDateFor(start: Date): Date
+}
+
+class Membership {
+  - id: int
+  - startDate: Date
+  - endDate: Date
+  - price: int
+  + status(today: Date): MembershipStatus
+  + daysLeft(today: Date): int
+  + overlaps(start: Date, end: Date): boolean
+  + paidAmount(): int
+}
+
+class Payment {
+  - id: int
+  - amount: int
+  - method: PaymentMethod
+  - status: PaymentStatus
+  - paidOn: Date
+  + markPaid(): void
+}
+
+class ClassSession {
+  - id: int
+  - title: string
+  - date: Date
+  - startTime: Time
+  - endTime: Time
+  - room: string
+  - capacity: int
+  + conflictsWith(o: ClassSession): boolean
+  + isFuture(today: Date): boolean
+}
+
+class Attendance {
+  - id: int
+  - status: AttendanceStatus
+  - markedAt: DateTime
+}
+
+class AuditEntry {
+  - id: int
+  - action: AuditAction
+  - entity: AuditEntity
+  - summary: string
+  - at: DateTime
+}
+
+User "0..1" -- "0..1" Client : akkaunti >
+User "0..1" -- "0..*" Group : murabbiy >
+User "1" -- "0..*" ClassSession : olib boradi >
+User "0..1" -- "0..*" AuditEntry : bajardi >
+Group "0..1" -- "0..*" Client : a’zolar >
+Group "0..1" -- "0..*" ClassSession
+Client "1" *-- "0..*" Membership
+Plan "1" -- "0..*" Membership : tarif >
+Client "1" -- "0..*" Payment
+Membership "0..1" -- "0..*" Payment : to‘lovlar >
+ClassSession "1" *-- "0..*" Attendance
+Client "1" -- "0..*" Attendance
+
+User ..> Role
+Attendance ..> AttendanceStatus
+Payment ..> PaymentStatus
+@enduml

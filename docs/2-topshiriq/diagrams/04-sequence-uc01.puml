@@ -1,0 +1,64 @@
+@startuml
+skinparam dpi 150
+' Sport Klub — Ketma-ketlik diagrammasi: UC-01 Abonement biriktirish (to‘lov bilan)
+' Manba: apps/web/src/api/{hooks,http}.ts, apps/api/src/routes/memberships.ts, lib/{auth,http,audit}.ts
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+autonumber
+
+actor Administrator as A
+participant "MembershipFormModal" as UI
+participant "useCreateMembership" as H
+participant "HttpApi\n(Api.memberships)" as API
+participant "AuthGuard" as G
+participant "MembershipsRouter" as R
+participant "Validator" as V
+participant "MembershipRepository\n(Drizzle, tx)" as DB
+participant "AuditLog" as L
+participant "ReadService" as RS
+
+A -> UI : mijoz, tarif, boshlanish sanasi,\n«to‘lovni qabul qilish», usul
+UI -> UI : tugash sanasi va narxni\ntarifdan to‘ldiradi
+A -> UI : Saqlash
+UI -> H : mutate(input)
+H -> API : create(input)
+API -> G : POST /api/memberships\nAuthorization: Bearer JWT
+G -> G : authenticate(req)
+G -> G : allow("memberships.manage")
+G -> R : create(req, res)
+R -> V : validate(membershipInputSchema, body)
+V --> R : MembershipInput
+R -> DB : findClient(clientId)
+DB --> R : Client
+R -> DB : findPlan(planId)
+DB --> R : Plan (isActive = true)
+group tranzaksiya
+  R -> DB : findOverlapping(clientId, start, end)\nSELECT … FOR UPDATE
+  DB --> R : yo‘q
+  R -> DB : insertMembership(m)
+  DB --> R : id
+  R -> L : audit(userId, create, membership, id, …)
+  opt recordPayment = true va price > 0
+    R -> DB : insertPayment(p: paid, bugun)
+    DB --> R : paymentId
+    R -> L : audit(userId, create, payment, paymentId, …)
+  end
+end
+R -> RS : loadMemberships(m.id = id)
+RS --> R : Membership (status, daysLeft, paidAmount)
+R --> API : 201 Created, Membership
+API --> H : Membership
+H -> H : invalidate([memberships, clients,\npayments, …])
+H --> UI : muvaffaqiyat xabari
+UI --> A : «abonementi rasmiylashtirildi»
+
+== Muqobil oqim A1: ustma-ust abonement ==
+R -> DB : findOverlapping(clientId, start, end)
+DB --> R : mavjud abonement (start—end)
+R --> API : 409 { error, issues: [startDate] }\n(tranzaksiya bekor qilinadi)
+API --> H : ApiError(409)
+H --> UI : xato
+UI --> A : startDate maydoni ostida xabar va\ntavsiya etilgan boshlanish sanasi
+@enduml

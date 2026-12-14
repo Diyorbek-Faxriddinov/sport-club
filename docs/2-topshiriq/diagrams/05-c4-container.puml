@@ -1,0 +1,28 @@
+@startuml
+skinparam dpi 150
+' Sport Klub — C4 modeli, konteyner darajasi (2-topshiriq, 10-band)
+!include <C4/C4_Container>
+skinparam defaultFontName "DejaVu Sans"
+LAYOUT_WITH_LEGEND()
+
+Person(admin, "Administrator", "Mijoz, abonement, jadval, xodimlar")
+Person(staff, "Murabbiy / Buxgalter / Klub egasi", "Davomat, to‘lovlar, hisobotlar")
+Person(client, "Mijoz", "Shaxsiy kabinet, guruh jadvali")
+
+System_Boundary(sk, "Sport Klub tizimi") {
+  Container(spa, "Veb-ilova (SPA)", "React 19, Vite, TanStack Query, Tailwind v4", "Rolga mos sahifalar; Api kontrakti orqali ishlaydi")
+  Container(mock, "Demo API (mock)", "TypeScript, brauzer localStorage", "VITE_API_MODE=mock: backendsiz namoyish")
+  Container(api, "REST API", "Node.js 22, Express 5, zod, JWT, helmet", "Ruxsat, validatsiya, biznes qoidalari, audit")
+  ContainerDb(db, "Ma’lumotlar bazasi", "MySQL 8, Drizzle ORM migratsiyalari", "Mijozlar, abonementlar, to‘lovlar, jadval, davomat, audit")
+}
+
+System_Ext(notify, "SMS/Telegram xizmati", "Rejalashtirilgan: abonement tugashi haqida eslatma")
+
+Rel(admin, spa, "Foydalanadi", "HTTPS, brauzer")
+Rel(staff, spa, "Foydalanadi", "HTTPS, brauzer")
+Rel(client, spa, "Foydalanadi", "HTTPS, brauzer")
+Rel(spa, api, "So‘rovlar", "JSON/HTTP, Bearer JWT")
+Rel(spa, mock, "Demo rejimda chaqiradi", "funksiya chaqiruvi")
+Rel(api, db, "O‘qiydi/yozadi", "mysql2, parametrli SQL")
+Rel(api, notify, "Eslatma yuboradi (rejada)", "HTTPS API")
+@enduml

@@ -1,0 +1,52 @@
+@startuml
+skinparam dpi 150
+' Sport Klub — Komponent diagrammasi (2-topshiriq, 11–12-bandlar)
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor #F7F9FC
+  BorderColor #3B5B8C
+}
+
+[Veb-ilova: sahifalar (apps/web/src/features)] as UI
+
+() "IAuth" as I1
+() "IClients" as I2
+() "IMemberships\nICatalog" as I3
+() "ISchedule" as I4
+() "IFinance" as I5
+() "IStaff\nIAuditLog" as I6
+() "IPortal" as I7
+
+package "REST API (apps/api)" as APIP {
+  [K1 Autentifikatsiya\nva ruxsatlar] as K1
+  [K2 Mijozlar] as K2
+  [K3 Abonementlar\nva katalog] as K3
+  [K4 Jadval\nva davomat] as K4
+  [K5 Moliya\nva hisobotlar] as K5
+  [K6 Xodimlar\nva audit] as K6
+  [K7 Mijoz portali] as K7
+}
+
+database "MySQL 8" as DB
+[packages/shared:\ntypes, schemas, roles] as SH
+
+UI ..> I1
+UI ..> I2
+UI ..> I3
+UI ..> I4
+UI ..> I5
+UI ..> I6
+UI ..> I7
+I1 -- K1
+I2 -- K2
+I3 -- K3
+I4 -- K4
+I5 -- K5
+I6 -- K6
+I7 -- K7
+APIP --> DB : Drizzle, SQL
+APIP ..> SH
+UI ..> SH
+@enduml
