@@ -7,12 +7,17 @@ import {
   changePasswordSchema,
   classInputSchema,
   clientInputSchema,
+  detectConflicts,
   diffDays,
   endOfMonth,
+  findOverlap,
   groupInputSchema,
   loginSchema,
   membershipInputSchema,
+  membershipStatus,
   monthKey,
+  OVERLAP_FIELD_MESSAGE,
+  overlapMessage,
   paymentInputSchema,
   planInputSchema,
   startOfMonth,
@@ -83,7 +88,7 @@ function indexes(db: MockDB) {
   const membershipsByClient = new Map<number, MembershipRow[]>();
   for (const m of db.memberships) (membershipsByClient.get(m.clientId) ?? membershipsByClient.set(m.clientId, []).get(m.clientId)!).push(m);
 
-  const status = (m: MembershipRow): T.MembershipStatus => (today < m.startDate ? 'upcoming' : today > m.endDate ? 'expired' : 'active');
+  const status = (m: MembershipRow): T.MembershipStatus => membershipStatus(m.startDate, m.endDate, today);
 
   const membership = (m: MembershipRow): T.Membership => {
     const plan = plans.get(m.planId);
@@ -338,17 +343,14 @@ export function createMockApi(opts: ApiOptions): Api {
     return { session: ctx.ix.session(c), entries, editable: c.date <= ctx.ix.today };
   };
 
-  const classConflicts = (db: MockDB, ix: Ix, input: T.ClassInput, date: string, ignoreId?: number) => {
-    const out: string[] = [];
-    for (const c of db.classes) {
-      if (c.id === ignoreId || c.date !== date || !(c.startTime < input.endTime && c.endTime > input.startTime)) continue;
-      const when = `${date} ${c.startTime}–${c.endTime}`;
-      if (c.coachId === input.coachId) out.push(`Murabbiy band: «${c.title}» (${when})`);
-      else if (input.room && c.room === input.room) out.push(`${c.room} band: «${c.title}» (${when})`);
-      else if (input.groupId && c.groupId === input.groupId) out.push(`${ix.groups.get(c.groupId)?.name} guruhida boshqa mashg'ulot: «${c.title}» (${when})`);
-    }
-    return out;
-  };
+  /** To'qnashuv qoidalari — shared/conflicts.ts (Strategy), API bilan bir xil */
+  const classConflicts = (db: MockDB, ix: Ix, input: T.ClassInput, date: string, ignoreId?: number) =>
+    detectConflicts(
+      db.classes
+        .filter((c) => c.id !== ignoreId && c.date === date)
+        .map((c) => ({ ...c, groupName: c.groupId ? (ix.groups.get(c.groupId)?.name ?? null) : null })),
+      input,
+    );
 
   const ensureCoach = (db: MockDB, coachId: number) => {
     const u = db.users.find((x) => x.id === coachId);
@@ -566,11 +568,11 @@ export function createMockApi(opts: ApiOptions): Api {
         const plan = db.plans.find((p) => p.id === v.planId);
         if (!plan) throw notFound('Tarif');
         if (!plan.isActive) throw new ApiError(422, 'Bu tarif sotuvda emas');
-        const overlap = db.memberships.find((m) => m.clientId === v.clientId && m.startDate <= v.endDate && m.endDate >= v.startDate);
-        if (overlap)
-          throw new ApiError(409, `Bu davrda mijozning boshqa abonementi bor (${overlap.startDate} — ${overlap.endDate}). Yangisini ${addDays(overlap.endDate, 1)} dan boshlang.`, {
-            issues: [{ path: ['startDate'], message: 'Mavjud abonement bilan ustma-ust' }],
-          });
+        const overlap = findOverlap(
+          db.memberships.filter((m) => m.clientId === v.clientId),
+          v,
+        );
+        if (overlap) throw new ApiError(409, overlapMessage(overlap), { issues: [{ path: ['startDate'], message: OVERLAP_FIELD_MESSAGE }] });
         const row: MembershipRow = { id: nextId(db.memberships), clientId: v.clientId, planId: v.planId, startDate: v.startDate, endDate: v.endDate, price: v.price, createdAt: nowISO() };
         db.memberships.push(row);
         audit(db, me, 'create', 'membership', row.id, `${client.fullName} — ${plan.name}`);
