@@ -5,6 +5,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { db, one } from '../db/client';
 import { clients, memberships, payments } from '../db/schema';
+import { events } from '../events';
 import { audit } from '../lib/audit';
 import { allow, me } from '../lib/auth';
 import { likeEscape, money, num, todayISO } from '../lib/format';
@@ -62,7 +63,7 @@ paymentsRouter.get('/', allow('payments.view'), async (req, res) => {
 
 paymentsRouter.post('/', allow('payments.manage'), async (req, res) => {
   const v = validate(paymentInputSchema, req.body);
-  const [client] = await db.select({ fullName: clients.fullName }).from(clients).where(eq(clients.id, v.clientId));
+  const [client] = await db.select({ fullName: clients.fullName, phone: clients.phone }).from(clients).where(eq(clients.id, v.clientId));
   if (!client) throw notFound('Mijoz');
   if (v.membershipId && !(await db.select({ id: memberships.id }).from(memberships).where(and(eq(memberships.id, v.membershipId), eq(memberships.clientId, v.clientId)))).length)
     throw new HttpError(422, 'Abonement bu mijozga tegishli emas');
@@ -72,7 +73,8 @@ paymentsRouter.post('/', allow('payments.manage'), async (req, res) => {
     .insert(payments)
     .values({ ...v, createdById: user.id, createdAt: new Date() })
     .$returningId();
-  await audit(user.id, 'create', 'payment', id, `${client.fullName} — ${money(v.amount)}`);
+  // Observer: audit va mijozga xabarnoma kuzatuvchilar tomonidan bajariladi
+  await events.publish({ type: 'payment.recorded', actorId: user.id, payment: { id, clientId: v.clientId, clientName: client.fullName, clientPhone: client.phone, amount: v.amount, status: v.status } });
   res.status(201).json(await getPayment(id));
 });
 
